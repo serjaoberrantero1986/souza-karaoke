@@ -1,3 +1,4 @@
+import { isWebDemo } from '../lib/runtime';
 import { useEffect, useRef, useState } from 'react';
 import { loadYoutubeApi, type YoutubePlayer } from '../services/youtube/iframe';
 import type { PlayerState } from '../types/player';
@@ -16,5 +17,6 @@ export function AudienceDisplay() {
   const [state, setState] = useState<AudienceState>({ status: 'idle', requestedBy: '', score: 0, countdown: 0, currentTime: 0 });
   useEffect(() => { const channel = new BroadcastChannel('karaoke-audience-v1'); channel.onmessage = event => setState(event.data as AudienceState); channel.postMessage({ request: true }); return () => channel.close(); }, []);
   const playing = ['playing', 'paused'].includes(state.status) && (state.youtubeVideoId || state.mediaUrl);
-  return <main className="audience-display">{state.status === 'idle' ? <><h1>MEU <span>KARAOKÊ</span></h1><p>Aguardando a próxima apresentação</p></> : state.status === 'scoring' ? <><small>PONTUAÇÃO DE {state.requestedBy}</small><strong>{state.scoreNotice || state.score}</strong></> : state.status === 'photo' && state.photoDataUrl ? <><img src={state.photoDataUrl} alt="Foto da apresentação"/><h2>{state.requestedBy} · {state.score} pontos</h2></> : playing ? <><AudienceMedia state={state}/><div className="audience-caption"><span>{state.title}</span><small>{state.requestedBy}</small></div></> : <><small>{state.status === 'intermission' ? `COMEÇA EM ${state.countdown}` : 'TOCANDO AGORA'}</small><h1>{state.title}</h1><h2>{state.artist}</h2><p>Quem canta: {state.requestedBy}</p></>}</main>;
+  return <main className="audience-display">{state.status === 'idle' ? <><h1>{isWebDemo ? 'DoRéMiFode' : <>MEU <span>KARAOKÊ</span></>}</h1><p>Aguardando a próxima apresentação</p></> : state.status === 'scoring' ? <><small>PONTUAÇÃO DE {state.requestedBy}</small><strong>{state.scoreNotice || state.score}</strong></> : state.status === 'photo' && state.photoDataUrl ? <><img src={state.photoDataUrl} alt="Foto da apresentação"/><h2>{state.requestedBy} · {state.score} pontos</h2></> : playing ? <><AudienceMedia state={state}/><div className="audience-caption"><span>{state.title}</span><small>{state.requestedBy}</small></div></> : <><small>{state.status === 'intermission' ? `COMEÇA EM ${state.countdown}` : 'TOCANDO AGORA'}</small><h1>{state.title}</h1><h2>{state.artist}</h2><p>Quem canta: {state.requestedBy}</p></>}</main>;
 }
+

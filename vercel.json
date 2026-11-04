@@ -1,0 +1,14 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "buildCommand": "pnpm build:demo",
+  "outputDirectory": "apps/desktop/dist-demo",
+  "installCommand": "pnpm install --frozen-lockfile",
+  "git": {
+    "deploymentEnabled": {
+      "main": false,
+      "experiment/ai-studio-poc": false,
+      "demo/web-vercel": true
+    }
+  }
+}

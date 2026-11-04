@@ -1,0 +1,87 @@
+/* Loaded only by the web demonstration entry; desktop layout stays intact. */
+.web-demo { min-width: 320px; min-height: 100dvh; }
+.web-demo .app-shell { min-width: 0; min-height: 100dvh; }
+.demo-banner { position: absolute; top: 0; left: 0; right: 0; min-height: 36px; z-index: 3; padding: 8px 20px; display: flex; justify-content: space-between; gap: 12px; background: #21170d; color: #f7d7ae; font-size: 12px; }
+.web-demo .brand-position { top: 64px; }
+.demo-notice { padding: 24px; line-height: 1.6; }
+.web-demo .panel { top: 48px; bottom: 16px; height: auto; min-height: 0; max-height: calc(100dvh - 64px); }
+.web-demo .queue-shortcut { bottom: 10px; }
+.web-demo .home-actions { bottom: 65px; }
+.web-demo .panel-body { overflow: auto; }
+@media (max-width: 1100px) {
+ .web-demo { --panel-width: calc(100vw - 24px); }
+ .web-demo .panel { width: var(--panel-width); }
+ .web-demo .control-row { flex-wrap: wrap; }
+ .web-demo .player { padding: 12px; }
+ .web-demo .player-header { flex-wrap: wrap; }
+ .web-demo .player-header > div { min-width: 0; flex: 1 1 60%; }
+ .web-demo .player-header h1 { overflow-wrap: anywhere; }
+ .web-demo .player-controls { flex-shrink: 0; }
+ .web-demo .modal, .web-demo .modal.wide { width: calc(100vw - 24px); }
+ .web-demo .home-actions { gap: 8px; }
+}
+@media (max-width: 700px) {
+ .demo-banner { padding: 8px 12px; position: relative; flex-wrap: wrap; gap: 3px; }
+ .demo-banner span { width: 100%; }
+ .web-demo .app-shell { height: 100dvh; }
+ .web-demo .brand-position { left: 20px; top: 82px; }
+ .web-demo .brand-name { font-size: 24px; }
+ .web-demo .home-welcome { top: 42%; width: calc(100% - 40px); max-height: 35dvh; overflow: auto; padding: 16px; }
+ .web-demo .home-welcome h1 { font-size: 28px; }
+ .web-demo .home-welcome p { font-size: 15px; }
+ .web-demo .home-actions { width: calc(100% - 32px); display: grid; grid-template-columns: 1fr 1fr; bottom: 68px; }
+ .web-demo .home-actions .button { padding: 12px 8px; min-height: 46px; }
+ .web-demo .queue-shortcut { right: 16px; bottom: 12px; min-height: 44px; }
+ .web-demo .has-panel .shell-background, .web-demo .has-panel .home-actions { display: none; }
+ .web-demo .panel { top: 64px; bottom: 64px; width: calc(100vw - 16px); max-height: none; border-radius: 12px; }
+ .web-demo .panel-header { height: auto; min-height: 54px; padding: 10px; flex-wrap: wrap; gap: 8px; }
+ .web-demo .panel-header h1 { font-size: 18px; }
+ .web-demo .header-actions { flex-wrap: wrap; gap: 6px; }
+ .web-demo .header-actions small { width: 100%; }
+ .web-demo .button { min-height: 44px; white-space: normal; }
+ .web-demo .panel-footer { padding: 8px; flex-wrap: wrap; gap: 6px; flex-shrink: 0; }
+ .web-demo .panel-footer .button { padding: 8px 10px; flex: 1 1 auto; }
+ .web-demo .split-layout { flex-direction: column; overflow: auto; }
+ .web-demo .inner-sidebar { width: 100%; max-height: 150px; flex: 0 0 auto; display: flex; flex-wrap: wrap; overflow: auto; padding: 8px; gap: 4px; border-right: 0; border-bottom: 1px solid var(--border); }
+ .web-demo .inner-sidebar button { width: auto; flex: 1 1 auto; min-height: 44px; padding: 8px; }
+ .web-demo .inner-sidebar .playlist-create { width: 100%; }
+ .web-demo .settings-content { padding: 16px; }
+ .web-demo .settings-row { flex-wrap: wrap; gap: 10px; }
+ .web-demo .settings-row select { max-width: 100%; }
+ .web-demo .settings-label { flex-basis: 55%; }
+ .web-demo .settings-row input:not([type=checkbox]):not([type=color]):not([type=number]) { max-width: 100%; }
+ .web-demo .search-toolbar { padding: 10px; gap: 6px; }
+ .web-demo .result-filter { padding: 0 10px; flex-wrap: wrap; }
+ .web-demo .result-filter .inline-actions { width: 100%; }
+ .web-demo .result-filter select { flex: 1 1 40%; max-width: 100%; }
+ .web-demo .youtube-link-form { margin: 8px 10px; }
+ .web-demo .youtube-link-form .inline-actions { flex-wrap: wrap; }
+ .web-demo .youtube-link-form input { flex: 1 1 100%; width: 100%; }
+ .web-demo .youtube-link-form .button { width: 100%; }
+ .web-demo .browser-scroll { padding: 0 10px 12px; min-height: 120px; }
+ .web-demo .youtube-browser { overflow-y: auto; }
+ .web-demo .track-row { flex-wrap: wrap; gap: 6px; }
+ .web-demo .track-info { flex: 1 1 45%; min-width: 0; }
+ .web-demo .track-title { white-space: normal; overflow-wrap: anywhere; }
+ .web-demo .track-actions { margin-left: auto; flex-wrap: wrap; }
+ .web-demo .track-actions .button { min-width: 40px; min-height: 40px; }
+ .web-demo .playlist-tools { flex-wrap: wrap; padding: 12px; }
+ .web-demo .playlist-tools h2 { flex-basis: 100%; }
+ .web-demo .player { overflow-y: auto; }
+ .web-demo .player-header { flex-shrink: 0; gap: 8px; }
+ .web-demo .player-header h1 { font-size: 18px; }
+ .web-demo .player-workspace { flex-direction: column; min-height: 220px; flex: 1 0 auto; gap: 8px; }
+ .web-demo .player-video { min-height: 220px; flex: 1; }
+ .web-demo .player-side-panel { width: 100%; max-height: 50dvh; }
+ .web-demo .player-side-panel .track-info { min-width: 0; }
+ .web-demo .control-row { gap: 6px; }
+ .web-demo .control-row .button { min-width: 50px; padding: 8px; border-radius: 12px; }
+ .web-demo .volume-control { margin-left: 0; }
+ .web-demo .next-track { gap: 8px; flex-wrap: wrap; }
+ .web-demo .modal-overlay { position: fixed; }
+ .web-demo .modal, .web-demo .modal.wide { max-height: 90dvh; width: calc(100vw - 16px); }
+ .web-demo .modal-body { padding: 10px; }
+ .web-demo .toast { max-width: calc(100vw - 24px); white-space: normal; bottom: 64px; }
+ .web-demo .demo-notice { padding: 16px; }
+ .web-demo table { display: block; max-width: 100%; overflow-x: auto; }
+}

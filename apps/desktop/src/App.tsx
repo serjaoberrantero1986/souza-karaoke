@@ -1,3 +1,5 @@
+import { isWebDemo } from './lib/runtime';
+import { DemoNotice } from './demo/DemoFeatures';
 import { useEffect } from 'react';
 import { HashRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import { AppShell } from './components/AppShell';
@@ -37,6 +39,7 @@ export function App() {
   }, [isAudience]);
   if (isAudience) return <AudienceDisplay/>;
   return <HashRouter><AppShell>{settings.scoreEnabled && settings.scoreMode === 'microphone' && player.status === 'playing' && <VocalAnalyzer/>}<Routes>
-    <Route path="/" element={null}/><Route path="/karaokes" element={<Karaokes/>}/><Route path="/queue" element={<QueuePage/>}/><Route path="/player" element={<Player/>}/><Route path="/playlists" element={<Playlists/>}/><Route path="/history" element={<History/>}/><Route path="/photos" element={<Photos/>}/><Route path="/settings/:section?" element={<Settings/>}/><Route path="/studio" element={<Studio/>}/><Route path="*" element={<Navigate to="/" replace/>}/>
+    <Route path="/" element={null}/><Route path="/karaokes" element={<Karaokes/>}/><Route path="/queue" element={<QueuePage/>}/><Route path="/player" element={<Player/>}/><Route path="/playlists" element={<Playlists/>}/><Route path="/history" element={<History/>}/><Route path="/photos" element={<Photos/>}/><Route path="/settings/:section?" element={<Settings/>}/><Route path="/studio" element={isWebDemo ? <Panel title="AI Studio" onBack={() => { window.location.hash = '#/settings'; }}><DemoNotice title="AI Studio na versão instalada"/></Panel> : <Studio/>}/><Route path="*" element={<Navigate to="/" replace/>}/>
   </Routes></AppShell></HashRouter>;
 }
+

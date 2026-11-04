@@ -12,6 +12,8 @@
     "test": "pnpm --filter @karaoke/desktop test",
     "test:e2e": "pnpm --filter @karaoke/desktop test:e2e",
     "test:electron": "pnpm --filter @karaoke/desktop test:electron",
-    "package:win": "pnpm --filter @karaoke/desktop package:win"
+    "package:win": "pnpm --filter @karaoke/desktop package:win",
+    "build:demo": "pnpm --filter @karaoke/desktop build:demo",
+    "test:demo": "pnpm --filter @karaoke/desktop test:demo"
   }
 }

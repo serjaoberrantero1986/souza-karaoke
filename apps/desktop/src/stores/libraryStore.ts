@@ -1,3 +1,4 @@
+import { isWebDemo } from '../lib/runtime';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { Playlist } from '../types/playlist';
@@ -23,9 +24,10 @@ export const useLibraryStore = create<LibraryStore>()(persist(set => ({
   clearHistory: () => set({ history: [] }),
   rateYoutube: (trackId, rating) => set(state => ({ youtubeRatings: { ...state.youtubeRatings, [trackId]: Math.max(1, Math.min(5, Math.round(rating))) } })),
 }), {
-  name: 'karaoke-library-v1', version: 3,
+  name: isWebDemo ? 'doremifode-demo-karaoke-library-v1' : 'karaoke-library-v1', version: 3,
   migrate: (persisted: unknown) => {
     const state = persisted as Partial<LibraryStore>;
     return { ...state, playlists: (state.playlists ?? []).filter(item => !['rock', 'festa'].includes(item.id)), history: (state.history ?? []).filter(item => !item.id.startsWith('history-')), youtubeTracks: state.youtubeTracks ?? {}, youtubeRatings: state.youtubeRatings ?? {} } as LibraryStore;
   },
 }));
+

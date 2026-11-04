@@ -1,5 +1,6 @@
+import { isWebDemo } from './runtime';
 import type { AppTheme } from '../types/settings';
-export const programName = (theme: AppTheme) => theme.programName === undefined ? 'Meu Karaokê' : theme.programName.trim();
+export const programName = (theme: AppTheme) => theme.programName === undefined ? (isWebDemo ? 'DoRéMiFode' : 'Meu Karaokê') : theme.programName.trim();
 export function welcomeStyle(theme: AppTheme) {
   const color = (value: string | undefined, fallback: string) => /^#[\da-f]{6}$/i.test(value || '') ? value! : fallback;
   const opacity = Math.max(0, Math.min(100, theme.messageOpacity ?? 85));
@@ -8,3 +9,4 @@ export function welcomeStyle(theme: AppTheme) {
   const second = rgba(color(theme.messageColorEnd, '#312e81'));
   return { background: theme.messageGradient ? `linear-gradient(135deg, ${first}, ${second})` : first, color: color(theme.messageText, '#ffffff') };
 }
+

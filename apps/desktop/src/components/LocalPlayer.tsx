@@ -19,5 +19,6 @@ export function LocalPlayer({ url }: { url: string }) {
     });
     return () => { disposed = true; unsubscribe(); video.pause(); soundTouch?.disconnect(); void context.close(); };
   }, [url]);
-  return <div className="youtube-playback"><video ref={ref} src={url} style={{ width: '100%', height: '100%', objectFit: 'contain' }} onTimeUpdate={event => { const v = event.currentTarget; if (Number.isFinite(v.duration)) usePlayerStore.getState().syncMedia(v.currentTime, v.duration); }} onPlay={() => setError('')} onEnded={() => usePlayerStore.getState().finish()} onError={() => { usePlayerStore.getState().pause(); setError('Arquivo indisponível ou formato incompatível. Selecione a pasta novamente.'); }}/>{error && <p role="alert">{error}</p>}</div>;
+  return <div className="youtube-playback"><video ref={ref} playsInline src={url} style={{ width: '100%', height: '100%', objectFit: 'contain' }} onTimeUpdate={event => { const v = event.currentTarget; if (Number.isFinite(v.duration)) usePlayerStore.getState().syncMedia(v.currentTime, v.duration); }} onPlay={() => setError('')} onEnded={() => usePlayerStore.getState().finish()} onError={() => { usePlayerStore.getState().pause(); setError('Arquivo indisponível ou formato incompatível. Selecione a pasta novamente.'); }}/>{error && <p role="alert">{error}</p>}</div>;
 }
+
