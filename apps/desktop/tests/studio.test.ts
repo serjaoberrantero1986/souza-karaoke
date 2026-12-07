@@ -13,4 +13,9 @@ describe('abertura segura de projetos processados', () => {
   const manifest = JSON.stringify({ status: 'completed', source: 'musica.mp3', instrumentStems: { vocals: 'instrumentos/voz.wav', drums: 'instrumentos/bateria.wav', bass: 'instrumentos/baixo.wav', other: 'instrumentos/outros.wav' } });
   it('resolve as quatro faixas pelo manifesto', async () => { const project = await readStudioProject([file('manifest.json', manifest), file('voz.wav', 'v', 'instrumentos/voz.wav'), file('bateria.wav', 'd', 'instrumentos/bateria.wav'), file('baixo.wav', 'b', 'instrumentos/baixo.wav'), file('outros.wav', 'o', 'instrumentos/outros.wav')]); expect(project.tracks.map(track => track.label)).toEqual(['Voz', 'Bateria', 'Baixo', 'Outros instrumentos']); });
   it('rejeita projeto incompleto sem tentar improvisar uma faixa', async () => { await expect(readStudioProject([file('manifest.json', manifest)])).rejects.toThrow('Voz'); });
+  it('abre projetos de karaokê com instrumental, voz e coral', async () => {
+    const karaoke = JSON.stringify({ status: 'completed', source: 'musica.mp3', stems: { Instrumental: 'vozes/instrumental.wav', 'Voz principal (candidata)': 'coral/voz.wav', 'Coral (candidato)': 'coral/coral.wav' } });
+    const project = await readStudioProject([file('manifest.json', karaoke), file('instrumental.wav', 'i', 'vozes/instrumental.wav'), file('voz.wav', 'v', 'coral/voz.wav'), file('coral.wav', 'c', 'coral/coral.wav')]);
+    expect(project.tracks.map(track => track.label)).toEqual(['Instrumental', 'Voz principal (candidata)', 'Coral (candidato)']);
+  });
 });

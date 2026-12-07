@@ -16,9 +16,13 @@ declare global { interface Window { desktop?: {
   selectLocalLibrary: () => Promise<{ folder: string; tracks: import('../types/track').Track[] } | null>;
   loadLocalLibrary: () => Promise<{ folder: string; tracks: import('../types/track').Track[] }>;
   studioSelectAudio: () => Promise<string>;
-  studioStart: (options: { source: string; mode: 'karaoke' | 'instruments' }) => Promise<import('../pages/studio/studioProject').ProcessedStudioProject | { status: 'cancelled' }>;
-  studioCancel: () => Promise<boolean>;
-  studioListen: (callback: (update: { status: 'processing'; message: string }) => void) => () => void;
+  studioLibraryStatus: () => Promise<{ folder: string; available: boolean }>;
+  studioSelectLibrary: () => Promise<{ folder: string; available: boolean } | null>;
+  studioActivatePrepared: (key: string) => Promise<import('../pages/studio/studioProject').PreparedPlayback>;
+  studioSearch: (query: string) => Promise<{ id: string; title: string; artist: string }[]>;
+  studioStart: (options: { source: string; youtubeId?: string; mode: 'karaoke' | 'instruments'; background?: boolean; jobId?: string; title?: string; artist?: string }) => Promise<import('../pages/studio/studioProject').ProcessedStudioProject | { status: 'cancelled' }>;
+  studioCancel: (jobId?: string) => Promise<boolean>;
+  studioListen: (callback: (update: { status: 'processing'; message: string; jobId?: string; background?: boolean }) => void) => () => void;
   loadYoutubeKey: () => Promise<string>;
   saveYoutubeKey: (key: string) => Promise<void>;
   recoveryStatus: () => Promise<{ email: string }>;

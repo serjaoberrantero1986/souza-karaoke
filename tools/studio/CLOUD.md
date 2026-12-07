@@ -1,17 +1,27 @@
 # DoRéMiFode AI Studio — continuidade no Codex Cloud
 
-O código do Studio está em `tools/studio/`. É uma etapa separada de preparação
-de músicas MP3, com separação de faixas e mixer de comparação. Não está integrado
-ao aplicativo Electron e não inclui ainda letras silábicas ou pontuação por melodia.
+O Studio prepara arquivos locais de áudio. O processamento está em `tools/studio/`
+e há uma interface integrada ao Electron em **Configurações → AI Studio**, protegida
+pelo PIN do operador. Nela é possível selecionar uma música, solicitar separação
+e abrir o resultado no mixer. Letras silábicas, notas de referência e pontuação
+comparada à melodia ainda não foram implementadas.
+
+O motor integrado procura por padrão `.studio-venv312/Scripts/python.exe`, caminho
+de ambiente virtual do Windows. Em Linux, a ponte aceita a variável
+`KARAOKE_STUDIO_PYTHON` apontando para `.studio-venv312/bin/python`; a integração
+gráfica Electron nesse ambiente não foi validada. O instalador Windows atual não
+inclui automaticamente Python, scripts e modelos do Studio.
 
 ## Estado verificado
 
 - Windows, Python 3.12.10, CPU: separação real de um trecho de 30 segundos.
-- Voz, bateria, baixo e outros instrumentos; mixer sincronizado com volume,
-  silenciar, solo, busca e comparação com arquivos de referência do Moises.
+- Voz, bateria, baixo e outros instrumentos; a ferramenta independente de
+  comparação possui mixer sincronizado e referências do Moises.
 - Separação de voz principal/coral disponível em fluxo separado, com qualidade
   ainda sujeita à avaliação auditiva.
 - Resultados e testes registrados em `VALIDATION.md`.
+- A interface integrada foi adicionada posteriormente; o fluxo completo com
+  separação real através dela ainda não está registrado como validado.
 - A configuração Linux abaixo é uma proposta para validar no ambiente remoto;
   não foi executada a partir desta sessão Windows.
 
@@ -31,6 +41,18 @@ python3.12 -m venv .studio-venv312
 .studio-venv312/bin/python -m unittest discover -s tools/studio -p 'test_*.py'
 node --test --test-isolation=none tools/studio/test-mixer.mjs
 ```
+
+Para uma eventual execução Electron em Linux a partir deste checkout, defina antes
+da inicialização o caminho absoluto do Python preparado, por exemplo:
+
+```bash
+export KARAOKE_STUDIO_PYTHON="$PWD/.studio-venv312/bin/python"
+pnpm dev
+```
+
+Este comando é uma orientação para validação, não uma confirmação de que a janela
+Electron ou a ponte de processamento funcionem no Codex Cloud. A prévia web não
+substitui os recursos locais do Electron.
 
 Não instalar o `requirements-windows.lock.txt` no Linux: ele registra o ambiente
 Windows validado, não um conjunto de dependências multiplataforma.
@@ -107,7 +129,9 @@ Mensagem sugerida para a conversa de configuração:
 > tools/studio/CLOUD.md para acrescentar Python 3.12 e o motor CPU do Studio.
 > Preserve o setup Node/pnpm existente. Execute os testes e registre limitações;
 > não altere o player ou menus. Verifique a pendência “Requer atenção” e deixe a
-> configuração pronta para salvar e publicar. Não presuma que músicas e modelos
+> configuração pronta para salvar e publicar. Considere que o Studio já possui
+> interface integrada ao Electron, cuja execução Linux ainda precisa de validação.
+> Não presuma que músicas e modelos
 > locais já estão disponíveis na nuvem.
 
 Referência oficial: https://learn.chatgpt.com/docs/environments/cloud-environments

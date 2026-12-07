@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { searchYoutube } from '../services/youtube/catalog';
 import { useYoutubeStore } from '../stores/youtubeStore';
 import { useQueueStore } from '../stores/queueStore';
+import { canPlayTrack, preparationKey, usePreparationStore } from '../stores/preparationStore';
+import { usePreparedPlaybackStore } from '../stores/preparedPlaybackStore';
 import { usePlayerStore } from '../stores/playerStore';
 import { useLibraryStore } from '../stores/libraryStore';
 import type { Track } from '../types/track';
@@ -21,6 +23,9 @@ export function RemoteBridge() {
     async function dispatch(request: RemoteRequest) {
       useRemoteStore.setState({ connectedDevices: request.connectedCount });
       const player = usePlayerStore.getState(); const settings = useSettingsStore.getState().settings; const queueStore = useQueueStore.getState();
+      const prepared = !!player.currentTrack && preparationKey(player.currentTrack) === usePreparedPlaybackStore.getState().key && !!usePreparedPlaybackStore.getState().key;
+      const previous = player.sessionTracks[player.currentTrack ? player.sessionIndex - 1 : player.sessionIndex];
+      const next = player.sessionTracks[player.sessionIndex + 1] || queueStore.queue[0];
       if (request.action === 'theme') return useThemeStore.getState().theme;
       const theme = useThemeStore.getState().theme;
       if (themeRevision.current.theme !== theme) themeRevision.current = { theme, version: themeRevision.current.version + 1 };
@@ -30,8 +35,8 @@ export function RemoteBridge() {
       }
       if (request.action === 'state') return {
         themeVersion: themeRevision.current.version,
-        role: request.role, current: player.currentTrack?.title, singer: player.requestedBy, status: player.status, score: player.score, scoreNotice: player.scoreNotice, scoreMode: settings.scoreMode, canPrevious: player.currentTrack ? player.sessionIndex > 0 : player.sessionIndex >= 0, sessionTracks: player.sessionTracks.map((item, index) => ({ id: item.id, trackId: item.track.id, title: item.track.title, name: item.requestedBy, position: index === player.sessionIndex && player.currentTrack ? 'Atual' : index <= player.sessionIndex ? 'Anterior' : 'A seguir' })), reactionCount: Object.keys(player.reactions).length, ratingLevels: singerLevels, rating: player.reactions[request.deviceId], pitch: player.pitch, pitchAvailable: !!player.currentTrack?.mediaUrl || (!!window.desktop && settings.youtubePitch && !player.audioFallback && !!player.currentTrack?.youtubeVideoId),
-        queue: queueStore.queue.map(item => ({ id: item.id, title: item.track.title, name: item.requestedBy })),
+        role: request.role, current: player.currentTrack?.title, singer: player.requestedBy, status: player.status, score: player.score, scoreNotice: player.scoreNotice, scoreMode: settings.scoreMode, canPrevious: !!previous && canPlayTrack(previous.track), canNext: next ? canPlayTrack(next.track) : !!player.currentTrack, canStart: !!player.currentTrack || (!!next && canPlayTrack(next.track)), sessionTracks: player.sessionTracks.map((item, index) => ({ id: item.id, trackId: item.track.id, title: item.track.title, name: item.requestedBy, position: index === player.sessionIndex && player.currentTrack ? 'Atual' : index <= player.sessionIndex ? 'Anterior' : 'A seguir' })), reactionCount: Object.keys(player.reactions).length, ratingLevels: singerLevels, rating: player.reactions[request.deviceId], pitch: player.pitch, pitchAvailable: prepared || !!player.currentTrack?.mediaUrl || (!!window.desktop && settings.youtubePitch && !player.audioFallback && !!player.currentTrack?.youtubeVideoId),
+        queue: queueStore.queue.map(item => ({ id: item.id, title: item.track.title, name: item.requestedBy, preparation: usePreparationStore.getState().entries[preparationKey(item.track) || ''] })),
         permissions: { requestName: settings.requestName, allowAdd: settings.allowAdd, allowPlayback: settings.allowPlayback, allowPitch: settings.allowPitch, allowQueue: settings.allowQueue, allowReactions: settings.allowReactions, multipleReactions: settings.multipleReactions },
         photoOffer: settings.photoEnabled && player.status === 'photo' && (!player.requestedByDeviceId || player.requestedByDeviceId === request.deviceId), photoReceived: !!player.photoDataUrl, photoDownload: settings.photoDownload, photoFrame: settings.photoFrame,
         photoStamp: { name: settings.photoStampName, song: settings.photoStampSong, date: settings.photoStampDate, score: settings.photoStampScore, logo: settings.photoStampLogo },
@@ -45,17 +50,17 @@ export function RemoteBridge() {
       if (request.action === 'queueRemove') { queueStore.removeFromQueue(request.queueId); return { ok: true }; }
       if (request.action === 'queueUp' || request.action === 'queueDown') { queueStore.moveQueueItem(request.queueId, request.action === 'queueUp' ? -1 : 1); return { ok: true }; }
       if (request.role !== 'operator' && (!['playing', 'paused'].includes(player.status) || !((settings.allowPlayback && ['pause', 'resume', 'restart', 'back'].includes(request.action)) || (settings.allowPitch && ['pitchUp', 'pitchDown', 'pitchReset'].includes(request.action))))) throw new Error('Este controle não foi liberado pelo operador.');
-      if (request.action === 'previous') player.previous();
+      if (request.action === 'previous') { if (previous && !canPlayTrack(previous.track)) throw new Error('A música anterior ainda está sendo preparada.'); player.previous(); }
       if (request.action === 'confirmScore') { if (request.role !== 'operator' || player.status !== 'scoring' || settings.scoreMode !== 'operator') throw new Error('A nota manual não está disponível agora.'); if (!Number.isInteger(request.score) || request.score < 0 || request.score > 100) throw new Error('Informe uma nota de 0 a 100.'); player.setScore(request.score); player.advance(); return { ok: true }; }
       if (request.action === 'restart') player.restart();
       if (request.action === 'back') player.seek(Math.max(0, player.currentTime - 10));
       if (['pitchUp', 'pitchDown', 'pitchReset'].includes(request.action)) {
-        if (!player.currentTrack?.mediaUrl && !(settings.youtubePitch && !player.audioFallback && window.desktop && player.currentTrack?.youtubeVideoId)) throw new Error('Ative o processamento de tom no computador para esta fonte.');
+        if (!prepared && !player.currentTrack?.mediaUrl && !(settings.youtubePitch && !player.audioFallback && window.desktop && player.currentTrack?.youtubeVideoId)) throw new Error('Ative o processamento de tom no computador para esta fonte.');
         if (request.action === 'pitchUp') player.increasePitch();
         if (request.action === 'pitchDown') player.decreasePitch();
         if (request.action === 'pitchReset') player.resetPitch();
       }
-      if (request.action === 'pause') player.pause(); if (request.action === 'resume') player.resume(); if (request.action === 'skip') player.skip(); if (request.action === 'start') { if (!player.currentTrack) player.skip(); usePlayerStore.getState().startNow(); } if (usePlayerStore.getState().currentTrack) navigate('/player'); return { ok: true };
+      if (request.action === 'pause') player.pause(); if (request.action === 'resume') player.resume(); if (request.action === 'skip') { if (next && !canPlayTrack(next.track)) throw new Error('A próxima música ainda está sendo preparada.'); player.skip(); } if (request.action === 'start') { if (!player.currentTrack) { if (next && !canPlayTrack(next.track)) throw new Error('A próxima música ainda está sendo preparada.'); player.skip(); } usePlayerStore.getState().startNow(); } if (usePlayerStore.getState().currentTrack) navigate('/player'); return { ok: true };
     }
     const stop = window.desktop?.remoteListen(request => { void dispatch(request).then(result => window.desktop?.remoteReply({ id: request.id, result })).catch(error => window.desktop?.remoteReply({ id: request.id, error: error.message })); });
     if (window.desktop) void window.desktop.remoteConfigure(permanentQr).then(info => useRemoteStore.getState().setInfo(info)).catch(() => useUiStore.getState().notify('O controle pelo celular não pôde ser iniciado. Confira a porta 17844.'));

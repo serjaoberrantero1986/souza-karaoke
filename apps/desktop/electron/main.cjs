@@ -48,7 +48,7 @@ async function createWindow() {
 app.whenReady().then(async () => {
   rendererServer = await startRendererServer(path.join(__dirname, '../dist'));
   const closeYoutubeAudio = registerYoutubeAudio(() => process.env.KARAOKE_DEV_URL === 'http://127.0.0.1:5173' ? process.env.KARAOKE_DEV_URL : 'http://127.0.0.1:17843');
-  closeStudioProcess = registerStudioProcess({ ipcMain, dialog, rendererServer, root: path.resolve(__dirname, '../../..') });
+  closeStudioProcess = registerStudioProcess({ ipcMain, dialog, rendererServer, root: path.resolve(__dirname, '../../..'), userData: app.getPath('userData') });
   app.on('before-quit', closeYoutubeAudio);
   if (process.env.KARAOKE_DEV_URL !== 'http://127.0.0.1:5173') {
     rendererUrl = 'http://127.0.0.1:17843';

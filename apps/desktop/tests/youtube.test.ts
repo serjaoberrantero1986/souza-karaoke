@@ -1,6 +1,6 @@
 import { markUnavailable, isUnavailable, clearUnavailable } from '../src/services/youtube/availability';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { parseYoutubeId, parseDuration, searchYoutube, trackFromYoutubeLink } from '../src/services/youtube/catalog';
+import { parseYoutubeId, parseDuration, searchYoutube, searchYoutubeOriginal, trackFromYoutubeLink } from '../src/services/youtube/catalog';
 import { usePlayerStore } from '../src/stores/playerStore';
 import { useQueueStore } from '../src/stores/queueStore';
 
@@ -20,7 +20,7 @@ describe('YouTube', () => {
     const result = await searchYoutube('Benson Boone', 'test-key', new AbortController().signal);
     expect(result.tracks[0].duration).toBe(200); expect(result.nextPageToken).toBe('next');
     const url = fetchMock.mock.calls[0][0] as URL;
-    expect(url.searchParams.get('q')).toBe('Benson Boone karaoke');
+    expect(url.searchParams.get('q')).toBe('Benson Boone');
     expect(url.searchParams.get('videoEmbeddable')).toBe('true'); expect(url.toString()).not.toContain('test-key');
     expect(fetchMock.mock.calls[0][1].headers['X-Goog-Api-Key']).toBe('test-key');
   });
@@ -28,6 +28,23 @@ describe('YouTube', () => {
     await expect(searchYoutube('teste', '', new AbortController().signal)).rejects.toThrow('Configure uma chave');
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({ error: { errors: [{ reason: 'quotaExceeded' }] } }), { status: 403 })));
     await expect(searchYoutube('teste', 'test-key', new AbortController().signal)).rejects.toThrow('cota');
+  });
+  it('busca original sem acrescentar karaokê e prioriza sem ocultar versões', async () => {
+    const ids = ['M7lc1UVf-VE', 'dQw4w9WgXcQ'];
+    const fetchMock = vi.fn().mockResolvedValueOnce(new Response(JSON.stringify({ items: ids.map(videoId => ({ id: { videoId } })) }))).mockResolvedValueOnce(new Response(JSON.stringify({ items: [
+      { id: ids[0], snippet: { title: 'Música ao vivo', channelTitle: 'Canal' }, status: { embeddable: true } },
+      { id: ids[1], snippet: { title: 'Música Official Audio', channelTitle: 'Artista - Topic' }, status: { embeddable: true } },
+    ] })));
+    vi.stubGlobal('fetch', fetchMock);
+    const result = await searchYoutube('Artista Música', 'test-key', new AbortController().signal);
+    expect((fetchMock.mock.calls[0][0] as URL).searchParams.get('q')).toBe('Artista Música');
+    expect(result.tracks.map(track => track.youtubeVideoId)).toEqual([ids[1], ids[0]]);
+  });
+  it('mantém a busca por karaokê quando pedida explicitamente', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ items: [] })));
+    vi.stubGlobal('fetch', fetchMock);
+    await searchYoutubeOriginal('Artista karaoke', 'test-key', new AbortController().signal);
+    expect((fetchMock.mock.calls[0][0] as URL).searchParams.get('q')).toBe('Artista karaoke');
   });
   it('o relógio simulado não encerra vídeos reais nem inventa progresso', () => {
     useQueueStore.getState().clearQueue(); usePlayerStore.getState().play(trackFromYoutubeLink('M7lc1UVf-VE'));

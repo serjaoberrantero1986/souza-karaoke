@@ -12,5 +12,6 @@ Este repositório contém o aplicativo principal de karaokê **DoRéMiFode**. O 
 7. Não presumir autorização para baixar, extrair, separar ou modificar conteúdo protegido de plataformas. Respeitar licenças, direitos sobre mídia e políticas dos provedores.
 8. Antes de registrar mudanças, conferir a branch/HEAD atual e quaisquer diferenças concorrentes. Preferir revisão e validação antes de um único commit/push para cada implementação autorizada; nunca sobrescrever alterações de outros ambientes.
 9. Documentar decisões aprovadas para continuidade entre VS Code/Codex, ChatGPT e Work. Esta documentação não substitui a confirmação para mudanças futuras.
+10. Ao concluir uma análise ou etapa, apresentar o próximo passo recomendado, seu objetivo e suas limitações. Quando exigir uma nova alteração ou ampliação de escopo ainda não autorizada, solicitar autorização de forma objetiva.
 
 Consulte também `.agents/skills/doremifode-project-guardrails/SKILL.md`.

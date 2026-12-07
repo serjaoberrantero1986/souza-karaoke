@@ -137,7 +137,11 @@ def process(source, vocal_model, choir_model, start=0, duration=None, instrument
 
 def main():
     parser = argparse.ArgumentParser(description="Separar uma música para revisão no Studio.")
-    parser.add_argument("audio", type=Path)
+    parser.add_argument("audio", type=Path, nargs="?")
+    parser.add_argument("--youtube-id", help="Identificador do vídeo selecionado.")
+    parser.add_argument("--library", type=Path, help="Pasta escolhida para preservar os projetos.")
+    parser.add_argument("--lyrics-title", help="Título da música para pesquisa de letra.")
+    parser.add_argument("--lyrics-artist", help="Artista da música para pesquisa de letra.")
     parser.add_argument("--vocal-model", default="UVR-MDX-NET-Inst_HQ_3.onnx")
     parser.add_argument("--choir-model", default="UVR_MDXNET_KARA_2.onnx")
     parser.add_argument("--start", type=float, default=0, help="Início do trecho, em segundos.")
@@ -147,8 +151,74 @@ def main():
     args = parser.parse_args()
     if args.references and not args.instruments:
         parser.error("Use --references junto com --instruments.")
-    job = process(args.audio, args.vocal_model, args.choir_model, args.start, args.duration, args.instruments)
-    if args.instruments:
+    if bool(args.audio) == bool(args.youtube_id):
+        parser.error("Escolha um arquivo local ou uma música online.")
+    from project_reuse import find_project
+    library_jobs = None
+    if args.library:
+        if not args.library.is_dir():
+            raise ValueError('A pasta da biblioteca não está disponível. Reconecte-a e tente novamente.')
+        from portable_library import projects_dir
+        library_jobs = projects_dir(args.library)
+    job = None
+    reused = False
+    if args.youtube_id and library_jobs and args.start == 0 and args.duration is None and not args.references:
+        print("Procurando projeto já preparado...", flush=True)
+        job = find_project(library_jobs, None, args.instruments, validate_audio, args.vocal_model, args.choir_model, args.youtube_id)
+        reused = bool(job)
+    if args.youtube_id and not job:
+        from youtube_source import prepare
+        args.audio = prepare(args.youtube_id)
+    if args.start == 0 and args.duration is None and not args.references:
+        if not job:
+            print("Procurando projeto já preparado...", flush=True)
+            if library_jobs:
+                job = find_project(library_jobs, args.audio, args.instruments, validate_audio, args.vocal_model, args.choir_model)
+            if not job:
+                job = find_project(DATA / "jobs", args.audio, args.instruments, validate_audio, args.vocal_model, args.choir_model)
+            reused = bool(job)
+    if not job:
+        job = process(args.audio, args.vocal_model, args.choir_model, args.start, args.duration, args.instruments)
+    if library_jobs and job.parent.resolve() != library_jobs.resolve() and args.start == 0 and args.duration is None and not args.references:
+        from portable_library import publish
+        print("Salvando projeto na biblioteca...", flush=True)
+        try:
+            job = publish(args.library, job, args.youtube_id, DATA / 'youtube-sources')
+        except (OSError, ValueError) as error:
+            print(f"Falha ao salvar na biblioteca: {error}", flush=True)
+            raise
+    if args.lyrics_title and not args.instruments and args.start == 0 and args.duration is None:
+        print("Buscando letra sincronizada...", flush=True)
+        try:
+            from lyrics_pipeline import save_candidate
+            manifest = json.loads((job / 'manifest.json').read_text(encoding='utf-8'))
+            lyrics_root = args.library / 'DoReMiFode Studio' / 'letras' if args.library else DATA / 'lyrics'
+            lyrics = save_candidate(lyrics_root, manifest, args.lyrics_title, args.lyrics_artist or '')
+            precision = lyrics['precision']
+            if precision == 'line':
+                lyrics_python = Path(os.environ.get('KARAOKE_LYRICS_PYTHON') or (ROOT / '.studio-venv-lyrics' / ('Scripts/python.exe' if os.name == 'nt' else 'bin/python')))
+                vocal_name = manifest.get('stems', {}).get('Voz principal e coral')
+                if lyrics_python.is_file() and vocal_name:
+                    from project_reuse import _safe_file
+                    vocal = _safe_file(job, vocal_name)
+                    print("Sincronizando palavras da letra...", flush=True)
+                    environment = os.environ.copy()
+                    environment['PATH'] = str(DATA / 'bin') + os.pathsep + environment.get('PATH', '')
+                    try:
+                        result = subprocess.run([str(lyrics_python), '-u', str(ROOT / 'tools/studio/lyrics_align.py'), lyrics['directory'], str(vocal), str(round(manifest['durationSeconds'] * 1000)), str(DATA / 'models/whisper')], env=environment)
+                        if result.returncode == 0:
+                            precision = 'word'
+                    except OSError:
+                        pass  # Preserve the line-level candidate for a later retry.
+            if precision == 'word':
+                print(f"LetraDiretorio: {lyrics['directory']}", flush=True)
+            print(f"LetraStatus: {precision}", flush=True)
+        except Exception:
+            print("LetraStatus: error", flush=True)
+    if reused:
+        print("Reutilizando projeto já preparado.", flush=True)
+    print(f"Projeto: {job}", flush=True)
+    if args.instruments and (args.references or (not reused and not library_jobs)):
         from build_mixer import build
         print(f"Mixer preparado: {build(job, args.references)}", flush=True)
 

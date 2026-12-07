@@ -53,12 +53,13 @@ async function request(endpoint: string, params: Record<string, string>, key: st
   return data;
 }
 
-export async function searchYoutube(query: string, key: string, signal: AbortSignal, pageToken = '') {
+async function searchCatalog(query: string, key: string, signal: AbortSignal, pageToken: string, original: boolean) {
   if (!key.trim()) throw new Error('Configure uma chave da YouTube Data API para buscar por nome, ou adicione um link.');
   const timeout = AbortSignal.timeout(15000);
   const combined = AbortSignal.any([signal, timeout]);
   const region = useSettingsStore.getState().settings.youtubeRegion || 'BR';
-  const results = await request('search', { part: 'snippet', type: 'video', videoEmbeddable: 'true', videoSyndicated: 'true', regionCode: region, maxResults: '15', q: /karaok[eê]/i.test(query) ? query.trim() : `${query.trim()} karaoke`, ...(pageToken ? { pageToken } : {}) }, key.trim(), combined);
+  const searchQuery = original ? query.trim() : /karaok[eê]/i.test(query) ? query.trim() : `${query.trim()} karaoke`;
+  const results = await request('search', { part: 'snippet', type: 'video', videoEmbeddable: 'true', videoSyndicated: 'true', regionCode: region, maxResults: '15', q: searchQuery, ...(pageToken ? { pageToken } : {}) }, key.trim(), combined);
   const ids = (results.items ?? []).flatMap(item => typeof item.id !== 'string' && item.id.videoId && VIDEO_ID.test(item.id.videoId) ? [item.id.videoId] : []);
   if (!ids.length) return { tracks: [], nextPageToken: results.nextPageToken };
   const details = await request('videos', { part: 'snippet,contentDetails,status', id: ids.join(',') }, key.trim(), combined);
@@ -68,5 +69,25 @@ export async function searchYoutube(query: string, key: string, signal: AbortSig
     if (isUnavailable(item.id) || restriction?.blocked?.includes(region) || (restriction?.allowed && !restriction.allowed.includes(region))) return [];
     return [{ id: `yt-${item.id}`, youtubeVideoId: item.id, title: item.snippet.title || 'Vídeo do YouTube', artist: item.snippet.channelTitle || 'YouTube', source: 'youtube', category: 'YouTube', duration: parseDuration(item.contentDetails?.duration ?? ''), thumbnail: `https://i.ytimg.com/vi/${item.id}/mqdefault.jpg` }];
   });
+  // Ranking is advisory: do not hide results or claim a recording is authentic.
+  if (original) tracks.sort((a, b) => originalScore(b) - originalScore(a));
   return { tracks, nextPageToken: results.nextPageToken };
+}
+
+function originalScore(track: Track): number {
+  const text = `${track.title} ${track.artist}`.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  let score = 0;
+  if (/\b(official audio|audio oficial|official music video|video oficial)\b/.test(text)) score += 2;
+  if (/\b(topic|vevo)\b/.test(text)) score += 1;
+  if (/\b(karaoke|karaoke version|instrumental|cover|remix|live|ao vivo|acustico|acustica|acoustic|slowed|sped[ -]?up)\b/.test(text)) score -= 4;
+  return score;
+}
+
+export function searchYoutube(query: string, key: string, signal: AbortSignal, pageToken = '') {
+  return searchCatalog(query, key, signal, pageToken, true);
+}
+
+/** Search for likely original recordings. */
+export function searchYoutubeOriginal(query: string, key: string, signal: AbortSignal, pageToken = '') {
+  return searchCatalog(query, key, signal, pageToken, true);
 }
