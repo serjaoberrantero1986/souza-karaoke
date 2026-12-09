@@ -38,6 +38,17 @@ class ProjectReuseTest(unittest.TestCase):
         self.source.write_bytes(b'other')
         self.assertIsNone(self.find())
 
+    def test_portable_original_wav_reuses_project_without_original_mp3(self):
+        original = self.job / 'original.wav'
+        original.write_bytes(b'decoded-original')
+        self.manifest['stems']['Original'] = 'original.wav'
+        self.manifest['portableSha256'] = {name: hashlib.sha256((self.job / name).read_bytes()).hexdigest() for name in ('original.wav', 'i.wav', 'v.wav', 'c.wav')}
+        self.save()
+        self.source.unlink()
+        self.assertEqual(find_project(self.root / 'jobs', original, False, lambda path, reference=None: object(), 'v', 'c'), self.job)
+        original.write_bytes(b'changed')
+        self.assertIsNone(find_project(self.root / 'jobs', original, False, lambda path, reference=None: object(), 'v', 'c'))
+
     def test_partial_selection_and_different_models_are_not_reused(self):
         self.manifest['selection']['durationSeconds'] = 10
         self.save()

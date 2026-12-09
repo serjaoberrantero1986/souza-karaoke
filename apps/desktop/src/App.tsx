@@ -20,7 +20,7 @@ import { startPreparationQueue } from './services/preparationQueue';
 import { usePreparedPlaybackStore } from './stores/preparedPlaybackStore';
 import { preparationKey } from './stores/preparationStore';
 
-function QueuePage() { const navigate = useNavigate(); return <Panel title="Fila de músicas" onBack={() => navigate('/')}><QueueManager/></Panel>; }
+function QueuePage() { const navigate = useNavigate(); return <Panel className="queue-page" title="Fila de músicas" onBack={() => navigate('/')}><QueueManager/></Panel>; }
 export function App() {
   const settings = useSettingsStore(state => state.settings); const player = usePlayerStore();
   const prepared = usePreparedPlaybackStore();

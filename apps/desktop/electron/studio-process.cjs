@@ -17,16 +17,26 @@ function registerStudioProcess({ ipcMain, dialog, rendererServer, root, userData
     } catch (error) { if (error.code === 'ENOENT') return { folder: '', available: false }; throw error; }
   }
   ipcMain.handle('studio:library-status', readLibrary);
-  ipcMain.handle('studio:library-select', async () => {
+  ipcMain.handle('studio:library-prepared', async () => {
+    const library = await readLibrary();
+    if (!library.available) return [];
+    return require('./prepared-library.cjs').listPreparedLibrary(library.folder);
+  });
+  async function setLibrary(folder) {
     if (active) throw new Error('Aguarde o processamento terminar para escolher a biblioteca.');
-    const result = await dialog.showOpenDialog({ title: 'Escolher pasta da biblioteca do Studio', properties: ['openDirectory', 'createDirectory'] });
-    if (result.canceled || !result.filePaths[0]) return null;
-    const folder = path.resolve(result.filePaths[0]);
+    if (typeof folder !== 'string' || !path.isAbsolute(folder)) throw new Error('Escolha uma pasta válida.');
+    folder = path.resolve(folder);
     if (!(await fsp.stat(folder)).isDirectory()) throw new Error('Escolha uma pasta válida.');
     const temporary = `${libraryConfig}.${require('node:crypto').randomUUID()}.tmp`;
     try { await fsp.writeFile(temporary, JSON.stringify({ folder }), { flag: 'wx' }); await fsp.rename(temporary, libraryConfig); }
     finally { await fsp.rm(temporary, { force: true }); }
     return { folder, available: true };
+  }
+  ipcMain.handle('studio:library-select', async () => {
+    if (active) throw new Error('Aguarde o processamento terminar para escolher a biblioteca.');
+    const result = await dialog.showOpenDialog({ title: 'Escolher pasta da biblioteca do Studio', properties: ['openDirectory', 'createDirectory'] });
+    if (result.canceled || !result.filePaths[0]) return null;
+    return setLibrary(result.filePaths[0]);
   });
   ipcMain.handle('studio:activate-prepared', (_event, key) => {
     const project = prepared.get(key);
@@ -64,9 +74,9 @@ function registerStudioProcess({ ipcMain, dialog, rendererServer, root, userData
     const lyricsArtist = options?.background && typeof options?.artist === 'string' ? options.artist.slice(0, 200) : '';
     const args = ['-u', script, ...(youtubeId ? ['--youtube-id', youtubeId] : [source]), ...(mode === 'instruments' ? ['--instruments'] : []), ...(library.folder ? ['--library', library.folder] : []), ...(lyricsTitle ? ['--lyrics-title', lyricsTitle, '--lyrics-artist', lyricsArtist] : [])];
     const child = spawn(python, args, { cwd: root, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, PYTHONUTF8: '1' } });
-    const running = { child, sender: event.sender, project: '', cancelled: false, reused: false, output: '', failure: '', lyricsStatus: '', lyricsDirectory: '', jobId: typeof options?.jobId === 'string' ? options.jobId : '', background: options?.background === true }; active = running;
+    const running = { child, sender: event.sender, project: '', cancelled: false, reused: false, output: '', failure: '', lyricsStatus: '', lyricsDiagnostic: '', lyricsDirectory: '', jobId: typeof options?.jobId === 'string' ? options.jobId : '', background: options?.background === true }; active = running;
     const decoder = new StringDecoder('utf8');
-    const consumeLine = line => { const text = line.trim(); if (text.startsWith('Projeto: ')) running.project = text.slice(9).trim(); if (text.startsWith('LetraDiretorio: ')) running.lyricsDirectory = text.slice(16).trim(); if (text.startsWith('LetraStatus: ')) running.lyricsStatus = text.slice(13).trim(); if (text.startsWith('Falha ao salvar na biblioteca:')) running.failure = text; if (text === 'Reutilizando projeto já preparado.') running.reused = true; if (/^(Obtendo áudio|Baixando áudio|Convertendo áudio|Áudio já preparado|Procurando projeto|Reutilizando projeto|Salvando projeto|Separando instrumental|Separando voz principal|Buscando letra|Sincronizando palavras)/.test(text)) send(event.sender, { status: 'processing', message: text, jobId: running.jobId, background: running.background }); };
+    const consumeLine = line => { const text = line.trim(); if (text.startsWith('Projeto: ')) running.project = text.slice(9).trim(); if (text.startsWith('LetraDiretorio: ')) running.lyricsDirectory = text.slice(16).trim(); if (text.startsWith('LetraStatus: ')) running.lyricsStatus = text.slice(13).trim(); if (text.startsWith('LetraDiagnostico: ')) running.lyricsDiagnostic = text.slice(18).trim(); if (text.startsWith('Falha ao salvar na biblioteca:')) running.failure = text; if (text === 'Reutilizando projeto já preparado.') running.reused = true; if (/^(Obtendo áudio|Baixando áudio|Convertendo áudio|Áudio já preparado|Procurando projeto|Reutilizando projeto|Salvando projeto|Separando instrumental|Separando voz principal|Buscando letra|Sincronizando palavras)/.test(text)) send(event.sender, { status: 'processing', message: text, jobId: running.jobId, background: running.background }); };
     child.stdout.on('data', data => { running.output += decoder.write(data); const lines = running.output.split(/\r?\n/); running.output = lines.pop(); lines.forEach(consumeLine); });
     child.stderr.on('data', () => {});
     return await new Promise((resolve, reject) => {
@@ -95,7 +105,7 @@ function registerStudioProcess({ ipcMain, dialog, rendererServer, root, userData
           }
           if (job.background && lyrics && mode === 'karaoke' && entries.length === 3) prepared.set(youtubeId ? `youtube:${youtubeId}` : `local:${options.source}`, { directory: job.project, entries, lyrics });
           if (!job.background) rendererServer.setStudioDirectory(job.project, entries.map(item => item.file));
-          resolve({ status: 'completed', reused: job.reused, lyricsStatus: job.lyricsStatus, playable: !!lyrics, manifest, tracks: entries.map(item => ({ key: item.key, label: item.label, url: `http://127.0.0.1:17843/__studio/${Buffer.from(item.file).toString('base64url')}` })) });
+          resolve({ status: 'completed', reused: job.reused, lyricsStatus: job.lyricsStatus, lyricsDiagnostic: job.lyricsDiagnostic, playable: !!lyrics, manifest, tracks: entries.map(item => ({ key: item.key, label: item.label, url: `http://127.0.0.1:17843/__studio/${Buffer.from(item.file).toString('base64url')}` })) });
         } catch (error) { reject(error); }
       });
     });
@@ -113,7 +123,10 @@ function registerStudioProcess({ ipcMain, dialog, rendererServer, root, userData
     return true;
   }
   ipcMain.handle('studio:cancel', cancelActive);
-  return () => { if (active) cancelActive(null, active.jobId); };
+  const close = () => { if (active) cancelActive(null, active.jobId); };
+  close.readLibrary = readLibrary;
+  close.setLibrary = setLibrary;
+  return close;
 }
 
 module.exports = { registerStudioProcess };

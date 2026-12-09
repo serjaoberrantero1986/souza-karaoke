@@ -8,6 +8,7 @@ export function TrackBrowser(props: {
   initialQuery?: string;
   compact?: boolean;
   addedIds?: string[];
+  preparedTracks?: Track[];
 }) {
   return <div className={`track-browser ${props.compact ? 'compact' : ''}`}><YoutubeBrowser {...props}/></div>;
 }

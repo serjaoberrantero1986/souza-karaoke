@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, dialog, safeStorage, screen } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, safeStorage, screen, shell } = require('electron');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const { randomBytes, createHash, timingSafeEqual } = require('node:crypto');
@@ -6,6 +6,7 @@ const { startRendererServer } = require('./renderer-server.cjs');
 const { startRemoteServer } = require('./remote-server.cjs');
 const { registerYoutubeAudio } = require('./youtube-audio.cjs');
 const { registerStudioProcess } = require('./studio-process.cjs');
+const { registerGoogleDrive } = require('./google-drive-service.cjs');
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 let remoteSession;
 const pending = new Map();
@@ -49,11 +50,22 @@ app.whenReady().then(async () => {
   rendererServer = await startRendererServer(path.join(__dirname, '../dist'));
   const closeYoutubeAudio = registerYoutubeAudio(() => process.env.KARAOKE_DEV_URL === 'http://127.0.0.1:5173' ? process.env.KARAOKE_DEV_URL : 'http://127.0.0.1:17843');
   closeStudioProcess = registerStudioProcess({ ipcMain, dialog, rendererServer, root: path.resolve(__dirname, '../../..'), userData: app.getPath('userData') });
+  registerGoogleDrive({ ipcMain, dialog, shell, safeStorage, userData: app.getPath('userData'), readLibrary: closeStudioProcess.readLibrary, setLibrary: closeStudioProcess.setLibrary });
   app.on('before-quit', closeYoutubeAudio);
   if (process.env.KARAOKE_DEV_URL !== 'http://127.0.0.1:5173') {
     rendererUrl = 'http://127.0.0.1:17843';
   }
   ipcMain.handle('app:quit', () => app.quit());
+  ipcMain.handle('youtube:metadata', async (_event, id) => {
+    if (typeof id !== 'string' || !/^[A-Za-z0-9_-]{11}$/.test(id)) throw new Error('Link do YouTube inválido.');
+    const url = new URL('https://www.youtube.com/oembed');
+    url.searchParams.set('url', `https://www.youtube.com/watch?v=${id}`); url.searchParams.set('format', 'json');
+    const response = await fetch(url, { signal: AbortSignal.timeout(15000) });
+    if (!response.ok) throw new Error('Não foi possível identificar a música deste link.');
+    const data = await response.json();
+    if (typeof data.title !== 'string' || typeof data.author_name !== 'string') throw new Error('O YouTube não informou o título e o artista.');
+    return { title: data.title.slice(0, 500), author_name: data.author_name.slice(0, 200) };
+  });
   ipcMain.handle('app:auto-start', (_event, enabled) => { if (typeof enabled !== 'boolean') throw new Error('Opção inválida.'); app.setLoginItemSettings({ openAtLogin: enabled, path: process.execPath }); });
   ipcMain.handle('display:set-enabled', (_event, enabled) => setAudienceDisplay(!!enabled));
   const backgroundMusicFile = path.join(app.getPath('userData'), 'background-music.json');

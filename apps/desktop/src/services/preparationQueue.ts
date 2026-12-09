@@ -1,8 +1,19 @@
 import { useQueueStore } from '../stores/queueStore';
 import { preparationKey, usePreparationStore, type Preparation } from '../stores/preparationStore';
 import type { Track } from '../types/track';
+import { useUiStore } from '../stores/uiStore';
 
 type Desktop = NonNullable<Window['desktop']>;
+export function preparationDetail(code?: string): string {
+  switch (code) {
+    case 'lyrics-not-found': return 'Não foi encontrada uma letra sincronizada compatível. Tente outra versão da música ou tente novamente mais tarde.';
+    case 'alignment-unavailable': return 'A letra foi encontrada, mas o recurso necessário para sincronizá-la não está disponível neste computador.';
+    case 'alignment-failed': return 'A letra foi encontrada, mas a sincronização não foi concluída. Tente novamente; o áudio preparado foi preservado.';
+    case 'lyrics-error': return 'Ocorreu uma falha ao buscar ou preparar a letra. Confira a conexão e tente novamente.';
+    case 'library-unavailable': return 'A pasta da biblioteca está indisponível. Reconecte-a ou selecione outra pasta e tente novamente.';
+    default: return 'A preparação não foi concluída. Confira a conexão e a biblioteca e tente novamente.';
+  }
+}
 export class PreparationQueue {
   private active: { key: string; jobId: string; cancelling: boolean } | undefined;
   private unsubscribe: (() => void) | undefined;
@@ -43,7 +54,11 @@ export class PreparationQueue {
       const result = await this.desktop.studioStart({ source: track.filePath || '', youtubeId: track.youtubeVideoId, mode: 'karaoke', background: true, jobId, title: track.title, artist: track.artist });
       const lyricsMessage = result.status === 'completed' && result.lyricsStatus === 'word' ? 'letra por palavra gerada · revisão pendente' : result.status === 'completed' && result.lyricsStatus === 'line' ? 'letra por linha encontrada · alinhamento pendente' : result.status === 'completed' && result.lyricsStatus === 'error' ? 'falha ao buscar letra' : 'letra ainda pendente';
       this.update(key, result.status === 'cancelled' ? { status: 'waiting', message: 'Aguardando preparação' } : { status: 'audio-ready', message: `Áudio preparado · ${lyricsMessage}`, canRetry: result.lyricsStatus !== 'word', playable: result.playable === true });
-    } catch (error) { this.update(key, { status: 'failed', message: error instanceof Error ? error.message : 'Falha ao preparar áudio.' }); }
+      if (result.status === 'completed') {
+        if (result.playable) useUiStore.getState().notifyEvent(`${track.title}: música pronta para cantar.`, 'As faixas e a letra foram preparadas para reprodução.');
+        else useUiStore.getState().notifyEvent(`${track.title}: preparação incompleta.`, preparationDetail(result.lyricsDiagnostic || (result.lyricsStatus === 'line' ? 'alignment-failed' : result.lyricsStatus === 'error' ? 'lyrics-error' : undefined)));
+      }
+    } catch (error) { const message = error instanceof Error ? error.message : 'Falha ao preparar áudio.'; this.update(key, { status: 'failed', message }); useUiStore.getState().notifyEvent(`${track.title}: não foi possível preparar a música.`, preparationDetail(/pasta da biblioteca não está disponível/i.test(message) ? 'library-unavailable' : undefined)); }
     finally { this.active = undefined; if (this.unsubscribe) this.check(); }
   }
   private cancelUnused() {

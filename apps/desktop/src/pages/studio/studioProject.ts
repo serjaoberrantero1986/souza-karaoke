@@ -5,7 +5,7 @@ export type StudioProjectFiles = { manifest: StudioManifest; tracks: Array<{ key
 export type LyricsWord = { text: string; start_ms: number; end_ms: number };
 export type LyricsLine = { text: string; start_ms: number; end_ms: number; words: LyricsWord[] };
 export type PreparedPlayback = { lyrics: { format: 'word'; lines: LyricsLine[] }; tracks: Array<{ key: string; label: string; url: string }> };
-export type ProcessedStudioProject = { status: 'completed'; reused?: boolean; lyricsStatus?: string; playable?: boolean; manifest: StudioManifest; tracks: Array<{ key: string; label: string; url: string }> };
+export type ProcessedStudioProject = { status: 'completed'; reused?: boolean; lyricsStatus?: string; lyricsDiagnostic?: string; playable?: boolean; manifest: StudioManifest; tracks: Array<{ key: string; label: string; url: string }> };
 
 function relativePath(file: File) {
   const path = file.webkitRelativePath || file.name;

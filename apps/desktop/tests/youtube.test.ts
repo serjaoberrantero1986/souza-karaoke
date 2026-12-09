@@ -1,6 +1,6 @@
 import { markUnavailable, isUnavailable, clearUnavailable } from '../src/services/youtube/availability';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { parseYoutubeId, parseDuration, searchYoutube, searchYoutubeOriginal, trackFromYoutubeLink } from '../src/services/youtube/catalog';
+import { parseYoutubeId, parseDuration, searchYoutube, searchYoutubeOriginal, trackFromYoutubeLink, youtubeTrackFromLink } from '../src/services/youtube/catalog';
 import { usePlayerStore } from '../src/stores/playerStore';
 import { useQueueStore } from '../src/stores/queueStore';
 
@@ -13,6 +13,11 @@ describe('YouTube', () => {
   it('converte duração e preserva identidade do vídeo', () => {
     expect(parseDuration('PT1H2M3S')).toBe(3723); expect(parseDuration('P1DT1S')).toBe(86401);
     expect(trackFromYoutubeLink('M7lc1UVf-VE').id).toBe('yt-M7lc1UVf-VE');
+  });
+  it('identifica título e artista de link curto com parâmetros', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({ items: [{ id: '7QU1nvuxaMA', snippet: { title: 'Like a Stone', channelTitle: 'Audioslave - Topic' }, contentDetails: { duration: 'PT4M' } }] }))));
+    const track = await youtubeTrackFromLink('https://youtu.be/7QU1nvuxaMA?si=exemplo', 'test-key', new AbortController().signal);
+    expect(track).toMatchObject({ youtubeVideoId: '7QU1nvuxaMA', title: 'Like a Stone', artist: 'Audioslave - Topic', duration: 240 });
   });
   it('busca apenas vídeos incorporáveis e mantém a chave fora da URL', async () => {
     const fetchMock = vi.fn().mockResolvedValueOnce(new Response(JSON.stringify({ nextPageToken: 'next', items: [{ id: { videoId: 'M7lc1UVf-VE' } }] }))).mockResolvedValueOnce(new Response(JSON.stringify({ items: [{ id: 'M7lc1UVf-VE', snippet: { title: 'Teste', channelTitle: 'Canal' }, contentDetails: { duration: 'PT3M20S' }, status: { embeddable: true } }] })));

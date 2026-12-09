@@ -41,6 +41,47 @@ somente quando o item tiver sido concluído e sua evidência registrada.
 
 ## Sequência de implementação e validação
 
+### Próximas etapas aprovadas em 09/12/2026
+
+Antes de retomar sincronização silábica e as demais etapas abaixo:
+
+- [ ] Notificações com histórico, contagem de não lidas, detalhes e orientações;
+  diagnosticar falhas de preparação, conclusão, fotos e pontuações qualificadas.
+  Central persistente com até 100 avisos; conclusão ou falha de preparo, foto
+  enviada pelo celular e nova melhor pontuação válida da sessão acima do mínimo
+  configurado geram aviso. A preparação distingue letra não encontrada, recurso
+  indisponível e falha no alinhamento quando o processo informa o diagnóstico.
+  Testados os textos e a lógica do recorde; faltam validação no Electron com
+  processamento real, confirmação visual e teste após reiniciar.
+  Controles para marcar todas como lidas e excluir somente as lidas foram
+  implementados e verificados em teste de navegador com estado simulado.
+- [ ] Busca em lista ou grade responsiva com controle de tamanho; substituir o
+  filtro de duração, preservar seleção, busca e indicação de músicas prontas.
+  Primeira versão implementada; teste de navegador verificou seleção, títulos
+  abaixo das imagens, ausência de sobreposição e fonte constante nos tamanhos
+  mínimo e máximo. Falta conferência no aplicativo Electron pelo responsável.
+  Atalhos agora usam artistas recentes do histórico; o link selecionado é
+  identificado e apresentado isoladamente. Verificado no navegador com respostas
+  simuladas; ainda falta teste do link e da fila no Electron com serviço real.
+- [ ] Backup e restauração da biblioteca no Google Drive, com autenticação,
+  progresso, retomada, integridade, tratamento de conflitos e teste real entre
+  computadores. Definir e documentar os dados incluídos e os requisitos da conta.
+  Outros provedores ficam para avaliação futura.
+  Implementada primeira integração no Electron: OAuth com PKCE e credenciais
+  protegidas pelo sistema, inventário SHA-256, upload em partes com retomada,
+  catálogo verificado e restauração em pasta nova. Validados em serviços
+  simulados, com teste de interrupção, integridade e interface. O Electron abriu
+  com perfil isolado; faltam teste real com conta Google, restauração entre PCs,
+  verificação de cotas e revisão de projetos que não tenham original portátil.
+  Projetos locais podem reutilizar o WAV original guardado no próprio projeto
+  quando o caminho da origem não existir; a identidade e as faixas são conferidas
+  pelo fluxo de processamento. Testado com arquivos sintéticos e simulando a
+  ausência do MP3; ainda falta restauração real em outro computador e o tratamento
+  de projetos antigos que não possuam cópia e hash do original.
+  Na restauração, o manifesto da cópia verificada é ajustado para apontar ao WAV
+  restaurado; projetos sem original portátil são informados ao usuário.
+- [ ] Retomar sincronização silábica automática e o restante deste checklist.
+
 ### Fluxo aprovado para a experiência de cantar
 
 - [ ] Preparar os pedidos em segundo plano, em sequência: uma tarefa de download e
@@ -245,3 +286,12 @@ somente quando o item tiver sido concluído e sua evidência registrada.
   o pedido ainda não estiver preparado. A fila ainda não aguarda automaticamente
   uma música em preparação; sílabas, visuais animados e avaliação vocal seguem
   pendentes.
+- 09/12/2026: o responsável confirmou no aplicativo que o histórico e o
+  reaproveitamento de músicas preparadas funcionaram. A busca passou a consultar
+  a biblioteca escolhida em modo somente leitura, destacar projetos com faixas
+  e letra presentes e priorizá-los, seguidos pelos arquivos locais. A conferência
+  integral de integridade continua no processamento ao adicionar à fila; não
+  se deve tratar a indicação da busca como validação de hashes ou qualidade.
+  A consulta reconheceu quatro projetos reais, incluindo The Emptiness Machine.
+  Um teste automatizado cobre faixa e letra ausentes; falta teste visual completo
+  no Electron após reiniciar e com a biblioteca desconectada.

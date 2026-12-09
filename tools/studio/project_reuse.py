@@ -42,7 +42,13 @@ def find_project(jobs, source, instruments, validate_audio, vocal_model, choir_m
             if not isinstance(data, dict) or data.get('schemaVersion') != 1 or data.get('status') != 'completed':
                 continue
             if source_hash is not None and data.get('sourceSha256') != source_hash:
-                continue
+                # A portable project may retain its decoded original after the
+                # initial MP3 and its path no longer exist on this computer.
+                original = data.get('stems', {}).get('Original') if isinstance(data.get('stems'), dict) else None
+                hashes = data.get('portableSha256')
+                if not isinstance(original, str) or not isinstance(hashes, dict) or hashes.get(original) != source_hash:
+                    continue
+                _safe_file(job, original)
             if source_hash is None and (not youtube_id or data.get('portableYoutubeId') != youtube_id):
                 continue
             selection = data.get('selection')

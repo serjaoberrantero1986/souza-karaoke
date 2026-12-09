@@ -53,6 +53,21 @@ async function request(endpoint: string, params: Record<string, string>, key: st
   return data;
 }
 
+export async function youtubeTrackFromLink(input: string, key: string, signal: AbortSignal): Promise<Track> {
+  const track = trackFromYoutubeLink(input);
+  if (!key.trim()) {
+    const id = track.youtubeVideoId!;
+    const metadata = typeof window !== 'undefined' && window.desktop ? await window.desktop.youtubeMetadata(id) : await (async () => { const url = new URL('https://www.youtube.com/oembed'); url.searchParams.set('url', `https://www.youtube.com/watch?v=${id}`); url.searchParams.set('format', 'json'); const response = await fetch(url, { signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]) }); if (!response.ok) throw new Error('Não foi possível identificar a música deste link.'); return response.json() as Promise<{ title: string; author_name: string }>; })();
+    if (signal.aborted) throw new DOMException('Cancelado', 'AbortError');
+    if (!metadata?.title || !metadata.author_name) throw new Error('O YouTube não informou o título e o artista.');
+    return { ...track, title: metadata.title, artist: metadata.author_name };
+  }
+  const response = await request('videos', { part: 'snippet,contentDetails', id: track.youtubeVideoId! }, key.trim(), AbortSignal.any([signal, AbortSignal.timeout(15000)]));
+  const item = response.items?.find(value => value.id === track.youtubeVideoId);
+  if (!item?.snippet?.title || !item.snippet.channelTitle) throw new Error('Não foi possível identificar a música deste link. Confira se o vídeo está disponível.');
+  return { ...track, title: item.snippet.title, artist: item.snippet.channelTitle, duration: parseDuration(item.contentDetails?.duration ?? '') };
+}
+
 async function searchCatalog(query: string, key: string, signal: AbortSignal, pageToken: string, original: boolean) {
   if (!key.trim()) throw new Error('Configure uma chave da YouTube Data API para buscar por nome, ou adicione um link.');
   const timeout = AbortSignal.timeout(15000);

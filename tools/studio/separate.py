@@ -195,10 +195,12 @@ def main():
             lyrics_root = args.library / 'DoReMiFode Studio' / 'letras' if args.library else DATA / 'lyrics'
             lyrics = save_candidate(lyrics_root, manifest, args.lyrics_title, args.lyrics_artist or '')
             precision = lyrics['precision']
+            diagnostic = 'lyrics-not-found' if precision == 'none' else ''
             if precision == 'line':
                 lyrics_python = Path(os.environ.get('KARAOKE_LYRICS_PYTHON') or (ROOT / '.studio-venv-lyrics' / ('Scripts/python.exe' if os.name == 'nt' else 'bin/python')))
                 vocal_name = manifest.get('stems', {}).get('Voz principal e coral')
                 if lyrics_python.is_file() and vocal_name:
+                    diagnostic = 'alignment-failed'
                     from project_reuse import _safe_file
                     vocal = _safe_file(job, vocal_name)
                     print("Sincronizando palavras da letra...", flush=True)
@@ -208,12 +210,18 @@ def main():
                         result = subprocess.run([str(lyrics_python), '-u', str(ROOT / 'tools/studio/lyrics_align.py'), lyrics['directory'], str(vocal), str(round(manifest['durationSeconds'] * 1000)), str(DATA / 'models/whisper')], env=environment)
                         if result.returncode == 0:
                             precision = 'word'
+                            diagnostic = ''
                     except OSError:
                         pass  # Preserve the line-level candidate for a later retry.
+                else:
+                    diagnostic = 'alignment-unavailable'
             if precision == 'word':
                 print(f"LetraDiretorio: {lyrics['directory']}", flush=True)
+            if diagnostic:
+                print(f"LetraDiagnostico: {diagnostic}", flush=True)
             print(f"LetraStatus: {precision}", flush=True)
         except Exception:
+            print("LetraDiagnostico: lyrics-error", flush=True)
             print("LetraStatus: error", flush=True)
     if reused:
         print("Reutilizando projeto já preparado.", flush=True)

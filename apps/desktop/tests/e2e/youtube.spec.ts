@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 test('link real usa eventos do player, mantém vídeo visível na busca e preserva playlist', async ({ page }) => {
+  await page.route('https://www.youtube.com/oembed**', route => route.fulfill({ json: { title: 'Vídeo do YouTube (M7lc1UVf-VE)', author_name: 'YouTube' }, headers: { 'access-control-allow-origin': '*' } }));
   // Contract double for the official IFrame API: no external video or key in CI.
   await page.route('https://www.youtube.com/iframe_api', route => route.fulfill({ contentType: 'text/javascript', body: `
     window.YT = { Player: class {

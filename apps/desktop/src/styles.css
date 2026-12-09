@@ -77,12 +77,40 @@ svg { flex-shrink: 0; }
 .categories { max-width: 600px; margin: auto auto 20px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .categories button { border-radius: 25px; padding: 10px 16px; border: 1px solid var(--border); background: var(--surface); color: var(--text-primary); font-size: 14px; font-weight: bold; }
 .categories button.active { background: var(--accent); color: var(--black); }
+.categories.recent-artists { max-height: 88px; overflow: hidden; }
 .list-caption { color: var(--text-muted); font-size: 13px; margin: 10px 0 8px; }
 .track-row { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 6px 10px; border-radius: 4px; }
 .track-row:hover, .track-row.selected { background: var(--surface); }
 .track-thumbnail { width: 64px; height: 40px; border-radius: 3px; object-fit: cover; }
 .track-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
 .track-title { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.track-ready .track-title, .track-ready .track-info small { color: var(--accent); }
+.browser-scroll.browser-grid { display: grid; grid-auto-rows: max-content; gap: 12px; align-content: start; }
+.browser-grid .track-row { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto auto; align-content: start; align-items: start; min-width: 0; height: auto; gap: 8px; padding: 10px; border: 1px solid var(--border); border-radius: var(--radius-medium); }
+.browser-grid .track-thumbnail { grid-column: 1 / -1; display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+.browser-grid .track-info { grid-column: 1 / -1; min-width: 0; font-size: 14px; }
+.browser-grid .track-title { display: block; overflow: visible; white-space: normal; overflow-wrap: anywhere; line-height: 1.35; font-size: 14px; }
+.browser-grid .track-info small { overflow-wrap: anywhere; }
+.browser-grid > .button, .browser-grid > .empty-state { grid-column: 1 / -1; justify-self: start; }
+.grid-size-control { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+.grid-size-control input { width: 85px; }
+.notification-center { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 60; }
+.notification-count { background: var(--danger); color: #fff; border-radius: 999px; padding: 2px 6px; font-size: 12px; }
+.notification-panel { position: absolute; top: 52px; left: 50%; transform: translateX(-50%); width: min(420px, 90vw); max-height: 60vh; overflow: auto; padding: 16px; background: var(--surface); color: var(--text-primary); border: 1px solid var(--accent); border-radius: 12px; box-shadow: 0 8px 24px #0009; }
+.notification-panel h2 { font-size: 18px; }
+.notification-header { display: flex; align-items: center; gap: 8px; }
+.notification-header h2 { margin-right: auto; }
+.queue-page .panel-body { padding: 16px 24px; overflow-y: auto; }
+@media (max-width: 1600px) { .queue-page .panel-body { padding-inline: 18px; } }
+.notification-panel details { padding: 10px 0; border-bottom: 1px solid #ffffff25; }
+.notification-panel summary { cursor: pointer; }
+.notification-dot { display: inline-block; width: 8px; height: 8px; margin-right: 7px; border-radius: 50%; background: var(--accent); }
+.drive-backup { max-height: 68vh; overflow-y: auto; }
+.drive-backup p { overflow-wrap: anywhere; }
+.drive-backup h3 { margin: 20px 0 8px; }
+.drive-backup select, .drive-backup progress { max-width: 100%; }
+.button.retry-preparation { background: #c9232d; color: #fff; }
+.button.retry-preparation.retry-light { background: #fff; color: #111; }
 .source-badge { font-size: 11px; font-weight: bold; border-radius: 4px; padding: 3px 5px; background: var(--surface-hover); color: var(--white); }
 .source-badge.youtube { background: var(--danger); }
 .track-actions { display: flex; align-items: center; gap: 4px; }
@@ -100,6 +128,8 @@ svg { flex-shrink: 0; }
 .modal .track-browser { height: 61vh; }.modal.wide .track-browser { height: 100%; }
 .modal .search-toolbar { padding: 4px 0 12px; }.modal .browser-scroll { padding: 0; }
 .modal .track-thumbnail { width: 45px; height: 30px; }.modal .track-title { font-size: 13px; }
+.modal .browser-grid .track-thumbnail { width: 100%; height: auto; }
+.modal .browser-grid .track-title { font-size: 14px; }
 .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
 .form-stack { display: flex; flex-direction: column; gap: 12px; }
 .toast { position: absolute; bottom: 94px; left: 50%; transform: translateX(-50%); z-index: 50; background: var(--surface-hover); color: var(--text-primary); border: 1px solid var(--accent); padding: 12px 20px; border-radius: var(--radius-medium); font-size: 14px; box-shadow: 0 6px 20px var(--overlay); max-width: 650px; }

@@ -13,6 +13,7 @@ import { RemoteQrCard } from './RemoteQrCard';
 import { RemoteBridge } from './RemoteBridge';
 import { BackgroundMusic } from './BackgroundMusic';
 import { YoutubeRating } from './YoutubeRating';
+import { Notifications } from './Notifications';
 import { programName, welcomeStyle } from '../lib/identity';
 import { copy } from '../i18n/pt-BR';
 
@@ -25,7 +26,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const style = { '--accent': theme.accentColor, ...(theme.backgroundImageUrl ? { backgroundImage: `url("${theme.backgroundImageUrl}")` } : {}) } as CSSProperties;
   return <div className={`app-shell ${!isHome && !isPlayer ? 'has-panel' : ''}`} style={style}>
     {!isPlayer && <><div className="shell-background" aria-hidden={!isHome}><div className="brand-position"><BrandLogo/></div>{settings.showQr && <div className="qr-position"><RemoteQrCard/></div>}<div className="home-welcome" style={welcomeStyle(theme)}><h1>{copy.home}</h1><p>{copy.welcome}</p>{suggestions.length > 0 && <div className="home-suggestions"><small>SUGESTÕES</small>{suggestions.map(track => <button key={track.id} onClick={() => { useQueueStore.getState().addToQueue(track); useUiStore.getState().notify(`${track.title} adicionada à fila.`); }}>{track.title}</button>)}</div>}</div></div><nav inert={!isHome} className="home-actions" aria-label="Navegação principal"><Button primary onClick={() => navigate('/karaokes')}><Play size={16} fill="currentColor"/> Escolher música</Button><Button onClick={() => navigate('/photos')}><Images size={16}/> Fotos</Button>{!settings.hideSettings && <Button onClick={() => navigate('/settings')}><Settings size={16}/> Configurações</Button>}<Button onClick={() => setExit(true)}><LogOut size={16}/> Sair</Button></nav>{settings.showShortcuts && <small className="shortcut-hint">Atalhos ativos: pausar/continuar · próxima · tom −/+ · fila</small>}</>}
-    <RemoteBridge/><BackgroundMusic/><YoutubeRating/>{!isPlayer && <Button className="queue-shortcut" onClick={() => navigate('/queue')}>Fila de músicas ({queueCount})</Button>}{children}
+    <RemoteBridge/><BackgroundMusic/><YoutubeRating/><Notifications/>{!isPlayer && <Button className="queue-shortcut" onClick={() => navigate('/queue')}>Fila de músicas ({queueCount})</Button>}{children}
     {toast && <div className="toast" role="status">{toast}</div>}
     {exit && <ConfirmDialog title="Sair do karaokê?" description="As playlists, preferências e o histórico ficam salvos neste computador. A fila da sessão será encerrada." onClose={() => setExit(false)} onConfirm={() => { if (window.desktop) void window.desktop.quit(); else useUiStore.getState().notify('Prévia no navegador: feche esta aba para sair.'); }}/>} 
   </div>;
