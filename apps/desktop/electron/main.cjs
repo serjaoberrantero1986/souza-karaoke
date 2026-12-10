@@ -7,6 +7,7 @@ const { startRemoteServer } = require('./remote-server.cjs');
 const { registerYoutubeAudio } = require('./youtube-audio.cjs');
 const { registerStudioProcess } = require('./studio-process.cjs');
 const { registerGoogleDrive } = require('./google-drive-service.cjs');
+const { registerBackgroundMusic } = require('./background-music.cjs');
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 let remoteSession;
 const pending = new Map();
@@ -68,10 +69,7 @@ app.whenReady().then(async () => {
   });
   ipcMain.handle('app:auto-start', (_event, enabled) => { if (typeof enabled !== 'boolean') throw new Error('Opção inválida.'); app.setLoginItemSettings({ openAtLogin: enabled, path: process.execPath }); });
   ipcMain.handle('display:set-enabled', (_event, enabled) => setAudienceDisplay(!!enabled));
-  const backgroundMusicFile = path.join(app.getPath('userData'), 'background-music.json');
-  async function loadBackgroundMusic() { try { const saved = JSON.parse(await fs.readFile(backgroundMusicFile, 'utf8')); const data = await fs.readFile(saved.path); if (data.length > 40_000_000) throw new Error('O arquivo de música ambiente excede 40 MB.'); const extension = path.extname(saved.path).slice(1).toLowerCase(); const mime = extension === 'mp3' ? 'audio/mpeg' : extension === 'wav' ? 'audio/wav' : extension === 'ogg' ? 'audio/ogg' : 'audio/mp4'; return `data:${mime};base64,${data.toString('base64')}`; } catch (error) { if (error.code === 'ENOENT') return ''; throw error; } }
-  ipcMain.handle('music:select', async () => { const result = await dialog.showOpenDialog({ title: 'Escolher música ambiente', properties: ['openFile'], filters: [{ name: 'Áudio', extensions: ['mp3', 'wav', 'ogg', 'm4a', 'aac'] }] }); if (result.canceled || !result.filePaths[0]) return ''; await fs.writeFile(backgroundMusicFile, JSON.stringify({ path: result.filePaths[0] }), 'utf8'); return loadBackgroundMusic(); });
-  ipcMain.handle('music:load', () => loadBackgroundMusic());
+  registerBackgroundMusic({ ipcMain, dialog, rendererServer, userData: app.getPath('userData'), readLibrary: closeStudioProcess.readLibrary });
   const localLibraryFile = path.join(app.getPath('userData'), 'local-library.json');
   async function scanLocalLibrary(directory) { if (!directory) return { folder: '', tracks: [] }; const root = path.resolve(directory); const tracks = []; const relativeFiles = []; async function walk(current) { if (tracks.length >= 5000) return; for (const entry of await fs.readdir(current, { withFileTypes: true })) { const full = path.join(current, entry.name); if (entry.isDirectory()) await walk(full); else if (entry.isFile() && /\.(mp4|webm|ogv|ogg|mp3|wav|m4a)$/i.test(entry.name)) { const relative = path.relative(root, full); relativeFiles.push(relative); tracks.push({ id: `local-${createHash('sha1').update(full).digest('hex')}`, title: path.basename(entry.name, path.extname(entry.name)), artist: path.basename(path.dirname(full)) === path.basename(root) ? 'Arquivo local' : path.basename(path.dirname(full)), source: 'local', category: 'Local', duration: 0, filePath: full, mediaUrl: `http://127.0.0.1:17843/__media/${Buffer.from(relative).toString('base64url')}` }); } } } await walk(root); rendererServer?.setMediaDirectory(root, relativeFiles); return { folder: root, tracks }; }
   ipcMain.handle('library:select', async () => { const result = await dialog.showOpenDialog({ title: 'Selecionar pasta de karaokês', properties: ['openDirectory'] }); if (result.canceled || !result.filePaths[0]) return null; await fs.writeFile(localLibraryFile, JSON.stringify({ folder: result.filePaths[0] }), 'utf8'); return scanLocalLibrary(result.filePaths[0]); });

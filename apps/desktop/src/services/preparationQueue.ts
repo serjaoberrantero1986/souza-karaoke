@@ -11,6 +11,7 @@ export function preparationDetail(code?: string): string {
     case 'alignment-failed': return 'A letra foi encontrada, mas a sincronização não foi concluída. Tente novamente; o áudio preparado foi preservado.';
     case 'lyrics-error': return 'Ocorreu uma falha ao buscar ou preparar a letra. Confira a conexão e tente novamente.';
     case 'library-unavailable': return 'A pasta da biblioteca está indisponível. Reconecte-a ou selecione outra pasta e tente novamente.';
+    case 'studio-unavailable': return 'O ambiente de conversão do AI Studio ainda não está instalado neste computador. Configure o Python 3.12 e as dependências conforme tools/studio/README.md e tente novamente.';
     default: return 'A preparação não foi concluída. Confira a conexão e a biblioteca e tente novamente.';
   }
 }
@@ -58,7 +59,16 @@ export class PreparationQueue {
         if (result.playable) useUiStore.getState().notifyEvent(`${track.title}: música pronta para cantar.`, 'As faixas e a letra foram preparadas para reprodução.');
         else useUiStore.getState().notifyEvent(`${track.title}: preparação incompleta.`, preparationDetail(result.lyricsDiagnostic || (result.lyricsStatus === 'line' ? 'alignment-failed' : result.lyricsStatus === 'error' ? 'lyrics-error' : undefined)));
       }
-    } catch (error) { const message = error instanceof Error ? error.message : 'Falha ao preparar áudio.'; this.update(key, { status: 'failed', message }); useUiStore.getState().notifyEvent(`${track.title}: não foi possível preparar a música.`, preparationDetail(/pasta da biblioteca não está disponível/i.test(message) ? 'library-unavailable' : undefined)); }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Falha ao preparar áudio.';
+      const studioUnavailable = /mecanismo do Studio ainda não foi preparado/i.test(message);
+      const diagnostic = studioUnavailable ? 'studio-unavailable'
+        : /pasta da biblioteca não está disponível/i.test(message) ? 'library-unavailable' : undefined;
+      const detail = preparationDetail(diagnostic);
+      this.update(key, { status: 'failed', message: diagnostic ? detail : message });
+      const summary = studioUnavailable ? 'ambiente de conversão do AI Studio não instalado.' : 'não foi possível preparar a música.';
+      useUiStore.getState().notifyEvent(`${track.title}: ${summary}`, detail);
+    }
     finally { this.active = undefined; if (this.unsubscribe) this.check(); }
   }
   private cancelUnused() {

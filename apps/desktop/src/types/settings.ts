@@ -1,7 +1,10 @@
 export type ScoreMode = 'random' | 'microphone' | 'audience' | 'operator';
 export type Difficulty = 'easy' | 'normal' | 'hard';
 export type AppTheme = { accentColor: string; programName?: string; messageGradient?: boolean; messageColor?: string; messageColorEnd?: string; messageOpacity?: number; messageText?: string; logoUrl?: string; backgroundImageUrl?: string };
+export type BackgroundMusicSource = 'file' | 'folder' | 'library';
 export type Settings = {
+  backgroundMusicSource: BackgroundMusicSource;
+  shuffleBackgroundMusic: boolean;
   folder: string; autoStart: boolean; hideSettings: boolean; showShortcuts: boolean; showYoutube: boolean; showRecent: boolean; backgroundMusic: boolean; backgroundVolume: number; microphone: string; sort: string;
   scoreEnabled: boolean; scoreMode: ScoreMode; difficulty: Difficulty; scoreTrend: boolean; scoreSeconds: number;
   youtubeRegion: string; youtubePitch: boolean; pitchButtons: boolean; rememberPitch: boolean; showQueue: boolean; autoNext: boolean; intervalSeconds: number; rateYoutube: boolean;

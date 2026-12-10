@@ -1,5 +1,6 @@
 import type { Settings } from '../types/settings';
 export const defaultSettings: Settings = {
+  backgroundMusicSource: 'file', shuffleBackgroundMusic: false,
   folder: '', autoStart: false, hideSettings: false, showShortcuts: false, showYoutube: true, showRecent: false, backgroundMusic: false, backgroundVolume: 50, microphone: 'default', sort: 'relevance',
   scoreEnabled: false, scoreMode: 'random', difficulty: 'normal', scoreTrend: false, scoreSeconds: 5,
   youtubeRegion: 'BR', youtubePitch: false, pitchButtons: true, rememberPitch: false, showQueue: true, autoNext: true, intervalSeconds: 7, rateYoutube: true,

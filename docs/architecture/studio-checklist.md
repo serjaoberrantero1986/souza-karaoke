@@ -82,6 +82,17 @@ Antes de retomar sincronização silábica e as demais etapas abaixo:
   restaurado; projetos sem original portátil são informados ao usuário.
 - [ ] Retomar sincronização silábica automática e o restante deste checklist.
 
+### Música ambiente
+
+- Arquivo único, pasta de áudio e faixas instrumentais da biblioteca são fontes
+  selecionáveis. A ordem padrão é sequencial; a opção aleatória percorre cada
+  faixa uma vez por ciclo. A reprodução ambiente pausa durante apresentações e
+  retoma da mesma posição. O desktop lê o áudio por streaming local.
+- A validação isolada no Electron usou WAVs sintéticos e confirmou a configuração
+  de arquivo único já existente, a seleção de pasta, a ordem da biblioteca,
+  o sorteio, a pausa e a retomada e o aviso ao ativar uma pasta sem configuração.
+  Falta conferir a reprodução com a biblioteca e o equipamento do responsável.
+
 ### Fluxo aprovado para a experiência de cantar
 
 - [ ] Preparar os pedidos em segundo plano, em sequência: uma tarefa de download e
@@ -189,6 +200,15 @@ Antes de retomar sincronização silábica e as demais etapas abaixo:
   commit/push; não incluir músicas, modelos, credenciais ou resultados temporários.
 
 ## Registro de continuidade
+
+- 10/12/2026: configurados no PC novo os ambientes locais de separação e
+  alinhamento com Python 3.12, FFmpeg do Studio, modelos UVR e Whisper base,
+  além do Deno e do componente JavaScript do yt-dlp. A separação local de
+  WAV sintético gerou três faixas, e a rotina da fila reabriu o projeto.
+  O alinhamento de fala sintética produziu tempos por palavra. O teste online
+  identificou o formato de áudio de um vídeo de teste sem baixá-lo.
+  A fila passou a explicar no toast e no histórico quando falta o ambiente.
+  Falta repetir a preparação das duas músicas que falharam no PC novo.
 
 - 07/12/2026: formato v1 proposto e checklist criados. Nenhum item de integração
   foi implementado por esta revisão documental. A reanálise permanece isolada.

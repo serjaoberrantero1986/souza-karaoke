@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import type { BackgroundMusicSource } from '../types/settings';
 export type RemoteInfo = { links: { host: string; name: string; participant: string; operator: string; participantQr: string; operatorQr: string }[] };
 export type SavedPhoto = { id: string; fileName: string; singer: string; song: string; score: number; createdAt: string; dataUrl?: string };
 export type RemoteRequest = { id: number; action: string; query: string; trackId: string; queueId: string; name: string; role: string; deviceId: string; reaction: string; photoDataUrl: string; pin: string; connectedCount: number; score: number };
@@ -11,8 +12,8 @@ declare global { interface Window { desktop?: {
   quit: () => Promise<void>;
   setAutoStart: (enabled: boolean) => Promise<void>;
   setSecondDisplay: (enabled: boolean) => Promise<{ active: boolean; external: boolean }>;
-  selectBackgroundMusic: () => Promise<string>;
-  loadBackgroundMusic: () => Promise<string>;
+  selectBackgroundMusic: (source: 'file' | 'folder') => Promise<boolean>;
+  loadBackgroundMusic: (source: BackgroundMusicSource) => Promise<string[]>;
   selectLocalLibrary: () => Promise<{ folder: string; tracks: import('../types/track').Track[] } | null>;
   loadLocalLibrary: () => Promise<{ folder: string; tracks: import('../types/track').Track[] }>;
   studioSelectAudio: () => Promise<string>;
