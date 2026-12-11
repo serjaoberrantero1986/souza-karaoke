@@ -17,6 +17,7 @@ describe('inventário da biblioteca para backup', () => {
       await mkdir(join(root, 'letras', 'um'), { recursive: true });
       await writeFile(join(root, 'projetos', 'um', 'voz.wav'), 'som');
       await writeFile(join(root, 'letras', 'um', 'palavras.json'), '{}');
+      await writeFile(join(root, 'letras', 'um', '.silabas-parcial.tmp'), 'temporário');
       const result = await inventoryLibrary(folder);
       expect(result.files).toHaveLength(2);
       expect(result.totalBytes).toBe(5);

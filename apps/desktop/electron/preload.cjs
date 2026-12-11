@@ -17,6 +17,7 @@ contextBridge.exposeInMainWorld('desktop', {
   driveConnect: () => ipcRenderer.invoke('drive:connect'),
   driveList: () => ipcRenderer.invoke('drive:list'),
   driveBackup: () => ipcRenderer.invoke('drive:backup'),
+  driveCancelBackup: () => ipcRenderer.invoke('drive:cancel-backup'),
   driveRestore: id => ipcRenderer.invoke('drive:restore', id),
   driveUseRestored: () => ipcRenderer.invoke('drive:use-restored'),
   driveDiscardPending: () => ipcRenderer.invoke('drive:discard-pending'),

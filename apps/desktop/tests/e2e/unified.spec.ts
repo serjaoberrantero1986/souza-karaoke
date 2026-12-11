@@ -6,7 +6,7 @@ test('busca geral automática mistura YouTube e pasta real; fila acessível fora
   let queries = 0;
   await page.route('https://www.googleapis.com/youtube/v3/**', route => {
     const url = new URL(route.request().url());
-    if (url.pathname.endsWith('/search')) { queries++; expect(url.searchParams.get('q')).toBe('Beautiful karaoke'); }
+    if (url.pathname.endsWith('/search')) { queries++; expect(url.searchParams.get('q')).toBe('Beautiful'); }
     return route.fulfill({ json: url.pathname.endsWith('/search') ? { items: [{ id: { videoId: 'M7lc1UVf-VE' } }] } : { items: [{ id: 'M7lc1UVf-VE', snippet: { title: 'Beautiful karaoke', channelTitle: 'Canal' }, contentDetails: { duration: 'PT3M' }, status: { embeddable: true } }] } });
   });
   const folder = path.resolve('test-results/local-fixture'); await mkdir(folder, { recursive: true });

@@ -4,11 +4,14 @@ const crypto = require('node:crypto');
 const { authorizeDrive } = require('./google-drive-auth.cjs');
 const { backupLibraryToDrive } = require('./google-drive-backup.cjs');
 const { restoreDriveBackup } = require('./google-drive-restore.cjs');
+const { readDriveClientConfig } = require('./google-drive-client-config.cjs');
 
-function registerGoogleDrive({ ipcMain, dialog, shell, safeStorage, userData, readLibrary, setLibrary, fetchImpl = fetch, authorize = authorizeDrive, backup = backupLibraryToDrive, restore = restoreDriveBackup }) {
+function registerGoogleDrive({ ipcMain, dialog, shell, safeStorage, userData, root, readLibrary, setLibrary, fetchImpl = fetch, authorize = authorizeDrive, backup = backupLibraryToDrive, restore = restoreDriveBackup, clientConfig = () => readDriveClientConfig({ root }) }) {
   const credentialsFile = path.join(userData, 'google-drive-session.enc');
   const checkpointFile = path.join(userData, 'google-drive-backup.enc');
   let access; let busy = false; let restoredFolder = '';
+  let cancelBackup = null;
+  let backupState = { status: 'idle', id: '', current: 0, total: 0, message: '' };
   function secure() { if (!safeStorage.isEncryptionAvailable() || (process.platform === 'linux' && safeStorage.getSelectedStorageBackend() === 'basic_text')) throw new Error('A proteção de credenciais do sistema não está disponível.'); }
   async function readEncrypted(file) { try { secure(); return JSON.parse(safeStorage.decryptString(await fs.readFile(file))); } catch (error) { if (error.code === 'ENOENT') return null; throw new Error('Não foi possível acessar a conexão salva do Google Drive.'); } }
   async function writeEncrypted(file, value) { secure(); const temp = `${file}.${crypto.randomUUID()}.tmp`; try { await fs.writeFile(temp, safeStorage.encryptString(JSON.stringify(value)), { flag: 'wx', mode: 0o600 }); await fs.rename(temp, file); } finally { await fs.rm(temp, { force: true }); } }
@@ -28,18 +31,16 @@ function registerGoogleDrive({ ipcMain, dialog, shell, safeStorage, userData, re
   async function exclusive(action) { if (busy) throw new Error('Já existe uma operação de backup em andamento.'); busy = true; try { return await action(); } finally { busy = false; } }
   async function api(url, accessToken) { const response = await fetchImpl(url, { headers: { Authorization: `Bearer ${accessToken}` }, signal: AbortSignal.timeout(30000) }); if (!response.ok) throw new Error('Não foi possível consultar o Google Drive.'); return response; }
   function progress(sender, current, total) { if (!sender.isDestroyed()) sender.send('drive:progress', { current, total }); }
-  ipcMain.handle('drive:status', async () => ({ connected: !!(await readEncrypted(credentialsFile)), pending: !!(await readEncrypted(checkpointFile)) }));
+  ipcMain.handle('drive:status', async () => ({ connected: !!(await readEncrypted(credentialsFile)), pending: !!(await readEncrypted(checkpointFile)), backup: { ...backupState } }));
+  ipcMain.handle('drive:cancel-backup', () => cancelBackup ? cancelBackup() : { accepted: false });
   ipcMain.handle('drive:discard-pending', () => exclusive(async () => { await fs.rm(checkpointFile, { force: true }); return { discarded: true }; }));
   ipcMain.handle('drive:connect', () => exclusive(async () => {
     secure();
-    const selected = await dialog.showOpenDialog({ title: 'Selecionar credencial Google para computador', properties: ['openFile'], filters: [{ name: 'Credencial Google', extensions: ['json'] }] });
-    if (selected.canceled || !selected.filePaths[0]) return { connected: false, cancelled: true };
-    const stat = await fs.stat(selected.filePaths[0]); if (!stat.isFile() || stat.size > 100000) throw new Error('O arquivo de credencial é inválido.');
-    let data; try { data = JSON.parse(await fs.readFile(selected.filePaths[0], 'utf8')).installed; } catch { throw new Error('O arquivo de credencial é inválido.'); }
-    if (!data || typeof data.client_id !== 'string' || !data.client_id.endsWith('.apps.googleusercontent.com') || (data.client_secret !== undefined && typeof data.client_secret !== 'string')) throw new Error('Escolha uma credencial Google do tipo aplicativo para computador.');
-    const result = await authorize({ clientId: data.client_id, clientSecret: data.client_secret || '', openExternal: url => shell.openExternal(url), fetchImpl });
+    const saved = await readEncrypted(credentialsFile);
+    const client = saved?.clientId ? { clientId: saved.clientId, clientSecret: saved.clientSecret || '' } : await clientConfig();
+    const result = await authorize({ ...client, openExternal: url => shell.openExternal(url), fetchImpl });
     if (!result.refreshToken) throw new Error('O Google não autorizou acesso persistente. Tente conectar novamente.');
-    await writeEncrypted(credentialsFile, { clientId: data.client_id, clientSecret: data.client_secret || '', refreshToken: result.refreshToken });
+    await writeEncrypted(credentialsFile, { ...client, refreshToken: result.refreshToken });
     access = { token: result.accessToken, expiresAt: Date.now() + result.expiresIn * 1000 };
     return { connected: true, cancelled: false };
   }));
@@ -51,15 +52,44 @@ function registerGoogleDrive({ ipcMain, dialog, shell, safeStorage, userData, re
     return (Array.isArray(data.files) ? data.files : []).filter(item => typeof item.id === 'string' && /^[A-Za-z0-9_-]{1,256}$/.test(item.id)).map(item => ({ id: item.id, name: String(item.name || 'Backup'), createdTime: String(item.createdTime || '') }));
   }));
   ipcMain.handle('drive:backup', event => exclusive(async () => {
+    backupState = { status: 'running', id: crypto.randomUUID(), current: 0, total: 0, message: '' };
+    const publish = () => { if (!event.sender.isDestroyed()) event.sender.send('drive:progress', { ...backupState }); };
+    let cancelled = false; let finalizing = false; const cancelController = new AbortController();
+    const throwIfCancelled = () => { if (cancelled) { const error = new Error('Backup cancelado.'); error.code = 'BACKUP_CANCELLED'; throw error; } };
+    cancelBackup = () => {
+      if (finalizing) return { accepted: false };
+      cancelled = true;
+      cancelController.abort();
+      backupState = { ...backupState, message: 'Cancelando backup. Aguarde a conclusão da etapa atual...' };
+      publish();
+      return { accepted: true };
+    };
+    publish();
+    try {
     const library = await readLibrary(); if (!library.available) throw new Error('Escolha uma biblioteca disponível antes de criar o backup.');
     const auth = await token(); const config = await credentials();
     const owner = crypto.createHash('sha256').update(config.clientId).update('\0').update(config.refreshToken).digest('hex');
     const saved = await readEncrypted(checkpointFile);
     if (saved && (saved.owner !== owner || saved.folder !== library.folder)) throw new Error('Há um backup pendente de outra conta ou biblioteca. Conecte a conta e a biblioteca usadas anteriormente.');
-    const result = await backup({ folder: library.folder, token: auth, fetchImpl, checkpoint: saved?.checkpoint || null, onProgress: (current, total) => progress(event.sender, current, total), onCheckpoint: checkpoint => writeEncrypted(checkpointFile, { owner, folder: library.folder, checkpoint }) });
+    throwIfCancelled();
+    const result = await backup({ folder: library.folder, token: auth, fetchImpl, checkpoint: saved?.checkpoint || null, throwIfCancelled, cancelSignal: cancelController.signal, onFinalizing: () => { finalizing = true; }, onProgress: (current, total) => { backupState = { ...backupState, current, total }; publish(); }, onCheckpoint: checkpoint => writeEncrypted(checkpointFile, { owner, folder: library.folder, checkpoint }) });
     let pendingCleanup = false;
     try { await fs.rm(checkpointFile, { force: true }); } catch { pendingCleanup = true; }
+    backupState = { ...backupState, status: 'completed', message: pendingCleanup ? 'Backup concluído, mas o progresso salvo não pôde ser removido. Descarte a retomada antes de criar outro.' : 'Backup concluído no Google Drive.' };
+    publish();
     return { ...result, pendingCleanup };
+    } catch (error) {
+      if (error?.code === 'BACKUP_CANCELLED') {
+        backupState = { ...backupState, status: 'cancelled', message: 'Backup cancelado. Se houver progresso salvo, você poderá retomá-lo.' };
+        publish();
+        return { cancelled: true };
+      }
+      backupState = { ...backupState, status: 'failed', message: error instanceof Error ? error.message.replace(/https?:\/\/\S+/g, '[endereço oculto]') : 'Não foi possível concluir o backup.' };
+      publish();
+      throw error;
+    } finally {
+      cancelBackup = null;
+    }
   }));
   ipcMain.handle('drive:restore', (event, folderId) => exclusive(async () => {
     if (typeof folderId !== 'string' || !/^[A-Za-z0-9_-]{1,256}$/.test(folderId)) throw new Error('Escolha um backup válido.');

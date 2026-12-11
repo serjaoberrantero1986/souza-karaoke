@@ -1,7 +1,7 @@
 const fs = require('node:fs/promises');
 
 // Isolated transport: callers own authentication, selection and persistence.
-async function uploadDriveFile({ token, file, name, parentId, fetchImpl = fetch, onProgress = () => {}, sessionUri = '', onSession = () => {} }) {
+async function uploadDriveFile({ token, file, name, parentId, fetchImpl = fetch, onProgress = () => {}, sessionUri = '', onSession = () => {}, throwIfCancelled = () => {}, cancelSignal }) {
   if (typeof token !== 'string' || !token || typeof name !== 'string' || !name || typeof parentId !== 'string' || !parentId) throw new Error('Dados de envio inválidos.');
   const handle = await fs.open(file, 'r');
   try {
@@ -31,13 +31,14 @@ async function uploadDriveFile({ token, file, name, parentId, fetchImpl = fetch,
     const chunkSize = 8 * 1024 * 1024;
     let offset = 0; let retries = 0; let probe = !!sessionUri;
     do {
+      throwIfCancelled();
       const length = Math.min(chunkSize, initial.size - offset);
       const buffer = Buffer.alloc(length);
       if (length) { const read = await handle.read(buffer, 0, length, offset); if (read.bytesRead !== length) throw new Error('O arquivo mudou durante o envio.'); }
       const range = initial.size ? `bytes ${offset}-${offset + length - 1}/${initial.size}` : 'bytes */0';
       let response;
-      try { response = await fetchImpl(session, { method: 'PUT', headers: { 'Content-Length': String(probe ? 0 : length), 'Content-Range': probe ? `bytes */${initial.size}` : range }, body: probe ? undefined : buffer, redirect: 'manual', signal: AbortSignal.timeout(120000) }); }
-      catch { if (++retries > 3) throw new Error('O envio ao Google Drive foi interrompido.'); probe = true; continue; }
+      try { response = await fetchImpl(session, { method: 'PUT', headers: { 'Content-Length': String(probe ? 0 : length), 'Content-Range': probe ? `bytes */${initial.size}` : range }, body: probe ? undefined : buffer, redirect: 'manual', signal: cancelSignal ? AbortSignal.any([cancelSignal, AbortSignal.timeout(120000)]) : AbortSignal.timeout(120000) }); }
+      catch { throwIfCancelled(); if (++retries > 3) throw new Error('O envio ao Google Drive foi interrompido.'); probe = true; continue; }
       if (response.status === 200 || response.status === 201) {
         const after = await handle.stat();
         if (initial.size !== after.size || initial.mtimeMs !== after.mtimeMs) throw new Error('O arquivo mudou durante o envio; o backup precisa ser verificado novamente.');

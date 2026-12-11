@@ -3,14 +3,15 @@
 O Studio prepara arquivos locais de áudio. O processamento está em `tools/studio/`
 e há uma interface integrada ao Electron em **Configurações → AI Studio**, protegida
 pelo PIN do operador. Nela é possível selecionar uma música, solicitar separação
-e abrir o resultado no mixer. Letras silábicas, notas de referência e pontuação
-comparada à melodia ainda não foram implementadas.
+e abrir o resultado no mixer. Há uma primeira integração de letras silábicas;
+notas de referência e pontuação comparada à melodia ainda não foram validadas.
 
 O motor integrado procura por padrão `.studio-venv312/Scripts/python.exe`, caminho
 de ambiente virtual do Windows. Em Linux, a ponte aceita a variável
 `KARAOKE_STUDIO_PYTHON` apontando para `.studio-venv312/bin/python`; a integração
-gráfica Electron nesse ambiente não foi validada. O instalador Windows atual não
-inclui automaticamente Python, scripts e modelos do Studio.
+gráfica Electron nesse ambiente não foi validada. O fluxo de empacotamento Windows
+completo prepara Python incorporado, scripts e modelos a partir dos recursos locais;
+esses arquivos não acompanham o repositório e a instalação limpa ainda requer teste.
 
 ## Estado verificado
 

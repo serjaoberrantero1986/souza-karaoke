@@ -2,8 +2,8 @@ export const studioStemLabels = { vocals: 'Voz', drums: 'Bateria', bass: 'Baixo'
 export type StudioStemKey = keyof typeof studioStemLabels;
 export type StudioManifest = { status: 'completed'; source: string; durationSeconds?: number; instrumentStems?: Record<StudioStemKey, string>; stems?: Record<string, string> };
 export type StudioProjectFiles = { manifest: StudioManifest; tracks: Array<{ key: string; label: string; file: File }> };
-export type LyricsWord = { text: string; start_ms: number; end_ms: number };
-export type LyricsLine = { text: string; start_ms: number; end_ms: number; words: LyricsWord[] };
+export type LyricsWord = { text: string; start_ms: number; end_ms: number; timing_source?: string };
+export type LyricsLine = { text: string; start_ms: number; end_ms: number; words: LyricsWord[]; syllables?: LyricsWord[] };
 export type PreparedPlayback = { lyrics: { format: 'word'; lines: LyricsLine[] }; tracks: Array<{ key: string; label: string; url: string }> };
 export type ProcessedStudioProject = { status: 'completed'; reused?: boolean; lyricsStatus?: string; lyricsDiagnostic?: string; playable?: boolean; manifest: StudioManifest; tracks: Array<{ key: string; label: string; url: string }> };
 

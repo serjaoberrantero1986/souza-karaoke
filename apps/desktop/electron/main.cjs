@@ -7,6 +7,7 @@ const { startRemoteServer } = require('./remote-server.cjs');
 const { registerYoutubeAudio } = require('./youtube-audio.cjs');
 const { registerStudioProcess } = require('./studio-process.cjs');
 const { registerGoogleDrive } = require('./google-drive-service.cjs');
+const { readDriveClientConfig } = require('./google-drive-client-config.cjs');
 const { registerBackgroundMusic } = require('./background-music.cjs');
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 let remoteSession;
@@ -50,8 +51,9 @@ async function createWindow() {
 app.whenReady().then(async () => {
   rendererServer = await startRendererServer(path.join(__dirname, '../dist'));
   const closeYoutubeAudio = registerYoutubeAudio(() => process.env.KARAOKE_DEV_URL === 'http://127.0.0.1:5173' ? process.env.KARAOKE_DEV_URL : 'http://127.0.0.1:17843');
-  closeStudioProcess = registerStudioProcess({ ipcMain, dialog, rendererServer, root: path.resolve(__dirname, '../../..'), userData: app.getPath('userData') });
-  registerGoogleDrive({ ipcMain, dialog, shell, safeStorage, userData: app.getPath('userData'), readLibrary: closeStudioProcess.readLibrary, setLibrary: closeStudioProcess.setLibrary });
+  const packagedStudio = app.isPackaged ? path.join(process.resourcesPath, 'karaoke-runtime') : null;
+  closeStudioProcess = registerStudioProcess({ ipcMain, dialog, rendererServer, root: packagedStudio || path.resolve(__dirname, '../../..'), userData: app.getPath('userData'), runtime: packagedStudio });
+  registerGoogleDrive({ ipcMain, dialog, shell, safeStorage, userData: app.getPath('userData'), root: path.resolve(__dirname, '../../..'), readLibrary: closeStudioProcess.readLibrary, setLibrary: closeStudioProcess.setLibrary, ...(packagedStudio ? { clientConfig: () => readDriveClientConfig({ configFile: path.join(packagedStudio, 'google-oauth.json') }) } : {}) });
   app.on('before-quit', closeYoutubeAudio);
   if (process.env.KARAOKE_DEV_URL !== 'http://127.0.0.1:5173') {
     rendererUrl = 'http://127.0.0.1:17843';

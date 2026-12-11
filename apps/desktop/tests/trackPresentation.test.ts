@@ -12,6 +12,7 @@ describe('apresentação de músicas e preparação', () => {
     expect(preparationLabel({ status: 'processing', message: 'Baixando áudio: 20%' })).toBe('Etapa 1/3');
     expect(preparationLabel({ status: 'processing', message: 'Separando voz principal e coral...' })).toBe('Etapa 2/3');
     expect(preparationLabel({ status: 'processing', message: 'Sincronizando palavras da letra...' })).toBe('Etapa 3/3');
+    expect(preparationLabel({ status: 'processing', message: 'Sincronizando sílabas da letra...' })).toBe('Etapa 3/3');
     expect(preparationLabel({ status: 'failed', message: 'erro técnico' })).toBe('Não foi possível preparar a música');
     expect(preparationLabel({ status: 'audio-ready', message: '', playable: true })).toBe('Música pronta para cantar');
   });

@@ -28,6 +28,7 @@ class LyricsAlignTest(unittest.TestCase):
             self.assertEqual(align(root, vocal, 2000, Model()), 'word')
             self.assertEqual(align(root, vocal, 2000, None), 'word')
             self.assertEqual(json.loads(original.read_text(encoding='utf-8'))['lines'][0]['text'], 'hello world')
+            self.assertEqual(json.loads((root / 'palavras.json').read_text(encoding='utf-8'))['lines'][0]['text'], 'hello world')
             output = (root / 'palavras.json').read_bytes()
             vocal.write_bytes(b'other')
             with self.assertRaises(ValueError): align(root, vocal, 2000, Model())

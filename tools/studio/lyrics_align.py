@@ -64,6 +64,9 @@ def align(directory, vocal, duration_ms, model):
     lines = convert_alignment(result, duration_ms)
     if len(lines) < max(1, math.ceil(len(source_lines) * .4)):
         raise ValueError('O alinhamento não produziu linhas suficientes.')
+    if len(lines) == len(source_lines):
+        for line, original in zip(lines, source_lines):
+            line['text'] = original
     output = {'schemaVersion': 1, 'format': 'word', 'status': 'candidate', 'alignedBy': 'stable-ts',
               'language': language, 'vocalSha256': vocal_hash, 'lines': lines}
     with tempfile.NamedTemporaryFile('w', encoding='utf-8', suffix='.tmp', prefix='.palavras-', dir=directory, delete=False) as stream:

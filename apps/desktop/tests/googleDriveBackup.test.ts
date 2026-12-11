@@ -9,6 +9,22 @@ const require = createRequire(import.meta.url);
 const { backupLibraryToDrive } = require('../electron/google-drive-backup.cjs') as { backupLibraryToDrive: (options: Record<string, unknown>) => Promise<{ files: number }> };
 
 describe('backup isolado ao Drive', () => {
+  it('preserva a sessão do arquivo ao cancelar e a reutiliza na retomada', async () => {
+    const folder = await mkdtemp(join(tmpdir(), 'karaoke-cancel-resume-'));
+    try {
+      const project = join(folder, 'DoReMiFode Studio', 'projetos', 'projeto'); await mkdir(project, { recursive: true }); await writeFile(join(project, 'voz.wav'), 'som');
+      let checkpoint: unknown; let cancelled = false;
+      const save = async (value: unknown) => { checkpoint = structuredClone(value); };
+      const check = () => { if (cancelled) throw new Error('cancelado'); };
+      const upload = vi.fn(async ({ onSession, throwIfCancelled }) => { await onSession('https://www.googleapis.com/upload/drive/v3/files?upload_id=teste'); cancelled = true; throwIfCancelled(); });
+      const start = vi.fn().mockResolvedValue(new Response(JSON.stringify({ id: 'pasta' })));
+      await expect(backupLibraryToDrive({ folder, token: 'teste', fetchImpl: start, upload, onCheckpoint: save, throwIfCancelled: check })).rejects.toThrow('cancelado');
+      const resumed = vi.fn().mockResolvedValue({ id: 'arquivo', sha256Checksum: createHash('sha256').update('som').digest('hex') });
+      const finish = vi.fn().mockResolvedValueOnce(new Response(JSON.stringify({ id: 'catalogo' }))).mockResolvedValueOnce(new Response(JSON.stringify({ id: 'pasta' })));
+      await backupLibraryToDrive({ folder, token: 'teste', fetchImpl: finish, upload: resumed, checkpoint, onCheckpoint: save });
+      expect(resumed.mock.calls[0][0].sessionUri).toContain('upload_id=teste');
+    } finally { await rm(folder, { recursive: true, force: true }); }
+  });
   it('só conclui depois de verificar os arquivos e salvar o catálogo', async () => {
     const folder = await mkdtemp(join(tmpdir(), 'karaoke-backup-'));
     try {

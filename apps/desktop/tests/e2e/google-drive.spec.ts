@@ -18,8 +18,8 @@ test('backup e restauração são acionados pelo usuário sem alterar a fila', a
     };
     Object.defineProperty(window, 'desktop', { value: new Proxy(api, { get: (target, key) => target[String(key)] ?? (async () => undefined) }), configurable: true });
   });
-  await page.goto('/#/karaokes');
-  await page.getByRole('button', { name: 'Backup', exact: true }).click();
+  await page.goto('/#/settings/files');
+  await page.getByRole('button', { name: 'Abrir backup', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Backup no Google Drive' });
   await dialog.getByRole('button', { name: 'Conectar Google Drive' }).click();
   await expect(dialog.getByText('Conta conectada.', { exact: true })).toBeVisible();

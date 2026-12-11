@@ -13,20 +13,24 @@ from pathlib import Path
 from uuid import uuid4
 
 ROOT = Path(__file__).resolve().parents[2]
-DATA = ROOT / ".studio-data"
+DATA = Path(os.environ.get('KARAOKE_STUDIO_DATA') or ROOT / '.studio-data')
+MODELS = Path(os.environ.get('KARAOKE_STUDIO_MODELS') or DATA / 'models')
+BIN = Path(os.environ.get('KARAOKE_STUDIO_BIN') or DATA / 'bin')
 
 
 def run(command):
     environment = os.environ.copy()
-    environment["PATH"] = str(DATA / "bin") + os.pathsep + environment.get("PATH", "")
+    environment["PATH"] = str(BIN) + os.pathsep + environment.get("PATH", "")
     subprocess.run(command, check=True, env=environment)
 
 
 def prepare_ffmpeg():
     import imageio_ffmpeg
-    binary = DATA / "bin" / ("ffmpeg.exe" if os.name == "nt" else "ffmpeg")
-    binary.parent.mkdir(parents=True, exist_ok=True)
+    binary = BIN / ("ffmpeg.exe" if os.name == "nt" else "ffmpeg")
     if not binary.exists():
+        if os.environ.get('KARAOKE_STUDIO_BIN'):
+            raise FileNotFoundError('O mecanismo de áudio instalado está incompleto.')
+        binary.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(imageio_ffmpeg.get_ffmpeg_exe(), binary)
     return str(binary)
 
@@ -45,7 +49,7 @@ def separate(source, destination, model, names):
     destination.mkdir()
     run([sys.executable, "-c", "from audio_separator.utils.cli import main; main()", str(source),
          "--model_filename", model, "--output_dir", str(destination),
-         "--model_file_dir", str(DATA / "models"), "--output_format", "WAV",
+         "--model_file_dir", str(MODELS), "--output_format", "WAV",
          "--sample_rate", "44100", "--use_soundfile",
          "--custom_output_names", json.dumps(names)])
     outputs = {key: destination / f"{name}.wav" for key, name in names.items()}
@@ -107,7 +111,7 @@ def process(source, vocal_model, choir_model, start=0, duration=None, instrument
             for path in second.values():
                 validate_audio(path, reference)
             for model in (vocal_model, choir_model):
-                model_path = DATA / "models" / model
+                model_path = MODELS / model
                 if model_path.is_file():
                     with model_path.open("rb") as stream:
                         manifest["modelSha256"][model] = hashlib.file_digest(stream, "sha256").hexdigest()
@@ -205,9 +209,9 @@ def main():
                     vocal = _safe_file(job, vocal_name)
                     print("Sincronizando palavras da letra...", flush=True)
                     environment = os.environ.copy()
-                    environment['PATH'] = str(DATA / 'bin') + os.pathsep + environment.get('PATH', '')
+                    environment['PATH'] = str(BIN) + os.pathsep + environment.get('PATH', '')
                     try:
-                        result = subprocess.run([str(lyrics_python), '-u', str(ROOT / 'tools/studio/lyrics_align.py'), lyrics['directory'], str(vocal), str(round(manifest['durationSeconds'] * 1000)), str(DATA / 'models/whisper')], env=environment)
+                        result = subprocess.run([str(lyrics_python), '-u', str(ROOT / 'tools/studio/lyrics_align.py'), lyrics['directory'], str(vocal), str(round(manifest['durationSeconds'] * 1000)), str(MODELS / 'whisper')], env=environment)
                         if result.returncode == 0:
                             precision = 'word'
                             diagnostic = ''
@@ -216,6 +220,13 @@ def main():
                 else:
                     diagnostic = 'alignment-unavailable'
             if precision == 'word':
+                syllable_config = DATA / 'syllable-runtime.json'
+                if (syllable_config.is_file() or os.environ.get('KARAOKE_PACKAGED_RUNTIME')) and lyrics_python.is_file():
+                    print('Sincronizando sílabas da letra...', flush=True)
+                    try:
+                        subprocess.run([str(lyrics_python), '-u', str(ROOT / 'tools/studio/syllable_prepare.py'), lyrics['directory'], str(vocal), str(round(manifest['durationSeconds'] * 1000)), str(syllable_config)], env=environment, timeout=1860, check=True)
+                    except (OSError, subprocess.SubprocessError, ValueError):
+                        print('Sincronização por palavra mantida.', flush=True)
                 print(f"LetraDiretorio: {lyrics['directory']}", flush=True)
             if diagnostic:
                 print(f"LetraDiagnostico: {diagnostic}", flush=True)

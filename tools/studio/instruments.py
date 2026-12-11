@@ -1,5 +1,6 @@
 """Separação em quatro faixas, preservando o ganho relativo entre instrumentos."""
 import hashlib
+import os
 import urllib.request
 from pathlib import Path
 
@@ -10,9 +11,11 @@ MODEL_URL = "https://dl.fbaipublicfiles.com/demucs/hybrid_transformer/" + MODEL
 
 
 def prepare_model():
-    destination = worker.DATA / "models" / MODEL
-    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination = worker.MODELS / MODEL
     if not destination.exists():
+        if os.environ.get('KARAOKE_STUDIO_MODELS'):
+            raise FileNotFoundError('O modelo de instrumentos instalado está indisponível.')
+        destination.parent.mkdir(parents=True, exist_ok=True)
         temporary = destination.with_suffix(".part")
         print("Baixando modelo de instrumentos...", flush=True)
         with urllib.request.urlopen(MODEL_URL, timeout=60) as response, temporary.open("wb") as output:

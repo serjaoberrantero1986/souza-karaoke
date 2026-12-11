@@ -17,14 +17,15 @@ declare global { interface Window { desktop?: {
   selectLocalLibrary: () => Promise<{ folder: string; tracks: import('../types/track').Track[] } | null>;
   loadLocalLibrary: () => Promise<{ folder: string; tracks: import('../types/track').Track[] }>;
   studioSelectAudio: () => Promise<string>;
-  driveStatus: () => Promise<{ connected: boolean; pending: boolean }>;
+  driveStatus: () => Promise<{ connected: boolean; pending: boolean; backup?: import('./driveBackupStore').BackupState }>;
   driveConnect: () => Promise<{ connected: boolean; cancelled: boolean }>;
   driveList: () => Promise<{ id: string; name: string; createdTime: string }[]>;
-  driveBackup: () => Promise<{ id: string; files: number; totalBytes: number; pendingCleanup?: boolean }>;
+  driveBackup: () => Promise<{ id?: string; files?: number; totalBytes?: number; pendingCleanup?: boolean; cancelled?: boolean }>;
+  driveCancelBackup: () => Promise<{ accepted: boolean }>;
   driveRestore: (id: string) => Promise<{ folder: string; files: number; totalBytes: number; unavailableSources?: number } | null>;
   driveUseRestored: () => Promise<{ folder: string; available: boolean }>;
   driveDiscardPending: () => Promise<{ discarded: boolean }>;
-  driveListen: (callback: (update: { current: number; total: number }) => void) => () => void;
+  driveListen: (callback: (update: { current: number; total: number; status?: 'running' | 'completed' | 'failed' | 'cancelled'; id?: string; message?: string }) => void) => () => void;
   studioLibraryStatus: () => Promise<{ folder: string; available: boolean }>;
   studioLibraryPrepared: () => Promise<{ youtubeId: string; source: string; title: string; artist: string; duration: number }[]>;
   studioSelectLibrary: () => Promise<{ folder: string; available: boolean } | null>;

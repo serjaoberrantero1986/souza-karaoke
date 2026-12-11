@@ -39,8 +39,8 @@ test('nome em branco permanece oculto e título não identifica demonstração',
   await page.goto('/#/settings/about');
   await page.getByLabel('Nome do programa', { exact: true }).fill(''); await page.getByLabel('PIN para alterar nome').fill('1234');
   await page.getByRole('button', { name: 'Salvar nome' }).click();
-  await page.goto('/'); await expect(page.locator('.brand-name')).toHaveCount(0); await expect(page).toHaveTitle('Meu Karaokê');
-  await page.reload(); await expect(page.locator('.brand-name')).toHaveCount(0);
+  await page.goto('/'); await expect(page.locator('.brand-name')).toHaveText(''); await expect(page).toHaveTitle('Meu Karaokê');
+  await page.reload(); await expect(page.locator('.brand-name')).toHaveText('');
 });
 test('sugestão usa o espaço livre sem alterar fonte e histórico recebe novo pedido', async ({ page }) => {
   await page.addInitScript(() => {

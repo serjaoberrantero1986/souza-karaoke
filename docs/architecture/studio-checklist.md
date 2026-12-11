@@ -80,7 +80,23 @@ Antes de retomar sincronização silábica e as demais etapas abaixo:
   de projetos antigos que não possuam cópia e hash do original.
   Na restauração, o manifesto da cópia verificada é ajustado para apontar ao WAV
   restaurado; projetos sem original portátil são informados ao usuário.
+  Em 11/12/2026, a conexão deixou de pedir o JSON no diálogo: usa o cliente já
+  salvo ou a configuração privada de desenvolvimento fora do repositório, abrindo
+  o navegador para autorização. O cliente local foi validado sem expor seu conteúdo;
+  autenticação Google real e provisão da configuração para distribuição continuam
+  pendentes. Não incluir JSON, segredos ou tokens no Git.
 - [ ] Retomar sincronização silábica automática e o restante deste checklist.
+  Em 11/12/2026, integrada uma primeira versão automática: o alinhamento
+  silábico é salvo separadamente, preserva a letra de origem e usa reanálise
+  conservadora em trechos suspeitos; o player mostra linhas simultâneas e mantém
+  o alinhamento por palavra como alternativa. O ambiente e os modelos foram
+  preparados apenas neste computador. Pendente teste de conversão completa no
+  Electron, avaliação auditiva de novas músicas e instalação em outro PC. Os pesos
+  do modelo utilizado são CC BY-NC 4.0; o código do Echora Kara é AGPL-3.0.
+  Em 11/12/2026, iniciado empacotamento Windows x64 com interpretadores Python
+  isolados, scripts, FFmpeg, Deno, modelos e identificador público Google; tokens,
+  segredos e biblioteca pessoal não são incluídos. A validação em outro PC e
+  dos serviços online continua pendente.
 
 ### Música ambiente
 

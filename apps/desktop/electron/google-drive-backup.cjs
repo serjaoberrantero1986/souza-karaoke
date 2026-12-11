@@ -4,9 +4,10 @@ const { uploadDriveFile } = require('./google-drive-upload.cjs');
 
 // Uploads a new snapshot. A catalog is written last, so an incomplete upload is
 // never presented by the caller as a completed backup.
-async function backupLibraryToDrive({ folder, token, fetchImpl = fetch, upload = uploadDriveFile, onProgress = () => {}, checkpoint = null, onCheckpoint = async () => {} }) {
+async function backupLibraryToDrive({ folder, token, fetchImpl = fetch, upload = uploadDriveFile, onProgress = () => {}, checkpoint = null, onCheckpoint = async () => {}, throwIfCancelled = () => {}, cancelSignal, onFinalizing = () => {} }) {
   if (typeof token !== 'string' || !token) throw new Error('Conecte sua conta do Google Drive.');
-  const inventory = validateInventory(await inventoryLibrary(folder));
+  const inventory = validateInventory(await inventoryLibrary(folder, throwIfCancelled));
+  throwIfCancelled();
   if (!inventory.files.length) throw new Error('A biblioteca não contém projetos ou letras para backup.');
   const largestCatalog = JSON.stringify({ ...inventory, files: inventory.files.map(item => ({ ...item, id: 'x'.repeat(256) })) });
   if (Buffer.byteLength(largestCatalog, 'utf8') > 10_000_000) throw new Error('A biblioteca tem arquivos demais para este formato de backup.');
@@ -17,6 +18,7 @@ async function backupLibraryToDrive({ folder, token, fetchImpl = fetch, upload =
     if (checkpoint.fingerprint !== fingerprint || typeof checkpoint.folderId !== 'string' || !/^[A-Za-z0-9_-]{1,256}$/.test(checkpoint.folderId) || !Array.isArray(checkpoint.uploaded) || checkpoint.uploaded.length > inventory.files.length) throw new Error('A biblioteca mudou desde o início do backup. Inicie um novo backup.');
     directory = { id: checkpoint.folderId };
     for (const [index, item] of checkpoint.uploaded.entries()) {
+      throwIfCancelled();
       const expected = inventory.files[index];
       if (!item || item.path !== expected.path || item.sha256 !== expected.sha256 || item.size !== expected.size || typeof item.id !== 'string' || !/^[A-Za-z0-9_-]{1,256}$/.test(item.id)) throw new Error('O progresso salvo do backup é inválido.');
       const check = await fetchImpl(`https://www.googleapis.com/drive/v3/files/${item.id}?fields=id,size,sha256Checksum,parents,trashed`, { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(30000) });
@@ -35,13 +37,16 @@ async function backupLibraryToDrive({ folder, token, fetchImpl = fetch, upload =
   }
   let sent = uploaded.reduce((sum, item) => sum + item.size, 0);
   for (const [index, item] of inventory.files.entries()) {
+    throwIfCancelled();
     if (index < uploaded.length) continue;
     const file = path.join(folder, 'DoReMiFode Studio', ...item.path.split('/'));
-    const remote = await upload({ token, file, name: `${index + 1}-${path.posix.basename(item.path)}`, parentId: directory.id, fetchImpl, sessionUri: active?.index === index ? active.sessionUri : '', onSession: async sessionUri => { active = { index, sessionUri }; await onCheckpoint({ fingerprint, folderId: directory.id, uploaded, active }); }, onProgress: current => onProgress(sent + current, inventory.totalBytes) });
+    const remote = await upload({ token, file, name: `${index + 1}-${path.posix.basename(item.path)}`, parentId: directory.id, fetchImpl, sessionUri: active?.index === index ? active.sessionUri : '', throwIfCancelled, cancelSignal, onSession: async sessionUri => { active = { index, sessionUri }; await onCheckpoint({ fingerprint, folderId: directory.id, uploaded, active }); }, onProgress: current => onProgress(sent + current, inventory.totalBytes) });
     if (typeof remote.id !== 'string' || !/^[A-Za-z0-9_-]{1,256}$/.test(remote.id) || remote.sha256Checksum !== item.sha256) throw new Error('O Google Drive não confirmou a integridade de um arquivo. O backup não foi concluído.');
     uploaded.push({ ...item, id: remote.id }); sent += item.size; active = null;
     await onCheckpoint({ fingerprint, folderId: directory.id, uploaded, active });
   }
+  throwIfCancelled();
+  onFinalizing();
   const boundary = `doremifode_${require('node:crypto').randomBytes(16).toString('hex')}`;
   const catalog = JSON.stringify({ ...inventory, files: uploaded });
   const metadata = JSON.stringify({ name: 'catalogo.json', parents: [directory.id], mimeType: 'application/json' });

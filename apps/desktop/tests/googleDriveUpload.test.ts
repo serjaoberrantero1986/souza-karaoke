@@ -4,9 +4,25 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { uploadDriveFile } = require('../electron/google-drive-upload.cjs') as { uploadDriveFile: (options: { token: string; file: string; name: string; parentId: string; fetchImpl: typeof fetch; onProgress?: (sent: number, total: number) => void }) => Promise<{ id: string }> };
+const { uploadDriveFile } = require('../electron/google-drive-upload.cjs') as { uploadDriveFile: (options: { token: string; file: string; name: string; parentId: string; fetchImpl: typeof fetch; onProgress?: (sent: number, total: number) => void; cancelSignal?: AbortSignal; throwIfCancelled?: () => void; onSession?: (uri: string) => void; sessionUri?: string }) => Promise<{ id: string }> };
 
 describe('envio isolado ao Google Drive', () => {
+  it('interrompe uma transferência em andamento e consulta o progresso ao retomar', async () => {
+    const folder = await mkdtemp(join(tmpdir(), 'karaoke-upload-cancel-')); const file = join(folder, 'audio.wav');
+    try {
+      await writeFile(file, 'abc');
+      const controller = new AbortController(); let session = ''; let started!: () => void;
+      const startedPromise = new Promise<void>(resolve => { started = resolve; });
+      const fetchImpl = vi.fn().mockResolvedValueOnce(new Response(null, { status: 200, headers: { location: 'https://www.googleapis.com/upload/drive/v3/files?upload_id=teste' } })).mockImplementationOnce((_url, options) => new Promise((_resolve, reject) => { started(); options.signal.addEventListener('abort', () => reject(new Error('abortado'))); }));
+      const operation = uploadDriveFile({ token: 'teste', file, name: 'audio.wav', parentId: 'pasta', fetchImpl, cancelSignal: controller.signal, throwIfCancelled: () => { if (controller.signal.aborted) throw new Error('cancelado'); }, onSession: uri => { session = uri; } });
+      await startedPromise; controller.abort();
+      await expect(operation).rejects.toThrow('cancelado');
+      const resume = vi.fn().mockResolvedValueOnce(new Response(null, { status: 308, headers: { range: 'bytes=0-0' } })).mockResolvedValueOnce(new Response(JSON.stringify({ id: 'arquivo', size: '3' }), { status: 200 }));
+      await uploadDriveFile({ token: 'teste', file, name: 'audio.wav', parentId: 'pasta', fetchImpl: resume, sessionUri: session });
+      expect(resume.mock.calls[0][1].headers['Content-Range']).toBe('bytes */3');
+      expect(resume.mock.calls[1][1].headers['Content-Range']).toBe('bytes 1-2/3');
+    } finally { await rm(folder, { recursive: true, force: true }); }
+  });
   it('envia o arquivo e verifica o tamanho confirmado', async () => {
     const folder = await mkdtemp(join(tmpdir(), 'karaoke-upload-')); const file = join(folder, 'audio.wav');
     try {

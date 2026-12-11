@@ -4,7 +4,8 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 
 // An inventory is only a description. It never copies, removes or uploads files.
-async function inventoryLibrary(folder) {
+async function inventoryLibrary(folder, throwIfCancelled = () => {}) {
+  throwIfCancelled();
   if (typeof folder !== 'string' || !path.isAbsolute(folder)) throw new Error('Escolha uma pasta de biblioteca válida.');
   const root = path.join(folder, 'DoReMiFode Studio');
   const rootStat = await fsp.lstat(root);
@@ -14,7 +15,8 @@ async function inventoryLibrary(folder) {
     const entries = await fsp.readdir(directory, { withFileTypes: true });
     entries.sort((a, b) => a.name.localeCompare(b.name));
     for (const entry of entries) {
-      if ((relative === 'projetos' && entry.name.startsWith('.preparando-')) || (relative === 'letras' && entry.name.startsWith('.letra-')) || (relative.startsWith('letras/') && entry.name.startsWith('.palavras-') && entry.name.endsWith('.tmp'))) continue;
+      throwIfCancelled();
+      if ((relative === 'projetos' && entry.name.startsWith('.preparando-')) || (relative === 'letras' && entry.name.startsWith('.letra-')) || (relative.startsWith('letras/') && (entry.name.startsWith('.palavras-') || entry.name.startsWith('.silabas-')) && entry.name.endsWith('.tmp'))) continue;
       if (!entry.name || entry.name === '.' || entry.name === '..' || /[\\/:\0]/.test(entry.name)) throw new Error('Nome de arquivo inválido na biblioteca.');
       const rel = relative ? `${relative}/${entry.name}` : entry.name;
       const full = path.join(directory, entry.name);
@@ -23,7 +25,7 @@ async function inventoryLibrary(folder) {
       if (stat.isDirectory()) { await visit(full, rel); continue; }
       if (!stat.isFile()) throw new Error('A biblioteca contém um item que não pode ser incluído no backup.');
       const hash = crypto.createHash('sha256');
-      for await (const chunk of fs.createReadStream(full)) hash.update(chunk);
+      for await (const chunk of fs.createReadStream(full)) { throwIfCancelled(); hash.update(chunk); }
       const after = await fsp.stat(full);
       if (stat.size !== after.size || stat.mtimeMs !== after.mtimeMs) throw new Error('A biblioteca foi alterada durante a verificação. Tente novamente.');
       files.push({ path: rel, size: stat.size, sha256: hash.digest('hex') });

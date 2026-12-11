@@ -1,12 +1,16 @@
 const fs = require('node:fs');
 const fsp = require('node:fs/promises');
 const path = require('node:path');
+const { preferredLyrics } = require('./prepared-lyrics.cjs');
 const { spawn } = require('node:child_process');
 const { StringDecoder } = require('node:string_decoder');
 
-function registerStudioProcess({ ipcMain, dialog, rendererServer, root, userData }) {
+function registerStudioProcess({ ipcMain, dialog, rendererServer, root, userData, runtime = null }) {
   let active;
   const prepared = new Map();
+  const dataRoot = runtime ? path.join(userData, 'studio-data') : path.join(root, '.studio-data');
+  const studioPython = () => process.env.KARAOKE_STUDIO_PYTHON || (runtime ? path.join(runtime, 'python', 'studio', 'python.exe') : path.join(root, '.studio-venv312', 'Scripts', 'python.exe'));
+  const studioEnvironment = () => ({ ...process.env, PYTHONUTF8: '1', ...(runtime ? { KARAOKE_STUDIO_DATA: dataRoot, KARAOKE_STUDIO_MODELS: path.join(runtime, 'models'), KARAOKE_STUDIO_BIN: path.join(runtime, 'bin'), KARAOKE_LYRICS_PYTHON: path.join(runtime, 'python', 'lyrics', 'python.exe'), KARAOKE_PACKAGED_RUNTIME: runtime, PATH: `${path.join(runtime, 'bin')}${path.delimiter}${process.env.PATH || ''}` } : {}) });
   const send = (sender, update) => { if (!sender.isDestroyed()) sender.send('studio:progress', update); };
   const libraryConfig = path.join(userData, 'studio-library.json');
   async function readLibrary() {
@@ -51,9 +55,9 @@ function registerStudioProcess({ ipcMain, dialog, rendererServer, root, userData
   });
   ipcMain.handle('studio:search', async (_event, query) => {
     if (typeof query !== 'string' || !query.trim() || query.length > 200) throw new Error('Digite o nome da música ou do artista.');
-    const python = process.env.KARAOKE_STUDIO_PYTHON || path.join(root, '.studio-venv312', 'Scripts', 'python.exe');
+    const python = studioPython();
     if (!fs.existsSync(python)) throw new Error('O mecanismo do Studio ainda não foi preparado neste computador.');
-    const child = spawn(python, ['-u', path.join(root, 'tools', 'studio', 'youtube_source.py'), query], { cwd: root, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, PYTHONUTF8: '1' } });
+    const child = spawn(python, ['-u', path.join(root, 'tools', 'studio', 'youtube_source.py'), query], { cwd: root, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'], env: studioEnvironment() });
     let output = ''; child.stdout.on('data', data => { output += data.toString('utf8'); });
     return await new Promise((resolve, reject) => {
       child.once('error', () => reject(new Error('Não foi possível iniciar a busca.')));
@@ -64,7 +68,7 @@ function registerStudioProcess({ ipcMain, dialog, rendererServer, root, userData
     if (active) throw new Error('Já existe uma música sendo processada.');
     const youtubeId = String(options?.youtubeId || ''); const source = path.resolve(String(options?.source || '')); const mode = options?.mode === 'instruments' ? 'instruments' : 'karaoke';
     if (youtubeId ? !/^[A-Za-z0-9_-]{11}$/.test(youtubeId) : !/\.(mp3|wav|flac)$/i.test(source) || !fs.existsSync(source) || !fs.statSync(source).isFile()) throw new Error('Escolha uma música ou um arquivo MP3, WAV ou FLAC válido.');
-    const python = process.env.KARAOKE_STUDIO_PYTHON || path.join(root, '.studio-venv312', 'Scripts', 'python.exe');
+    const python = studioPython();
     const script = path.join(root, 'tools', 'studio', 'separate.py');
     if (!fs.existsSync(python) || !fs.existsSync(script)) throw new Error('O mecanismo do Studio ainda não foi preparado neste computador. Consulte tools/studio/README.md.');
     const library = await readLibrary();
@@ -73,10 +77,10 @@ function registerStudioProcess({ ipcMain, dialog, rendererServer, root, userData
     const lyricsTitle = options?.background && typeof options?.title === 'string' ? options.title.slice(0, 200) : '';
     const lyricsArtist = options?.background && typeof options?.artist === 'string' ? options.artist.slice(0, 200) : '';
     const args = ['-u', script, ...(youtubeId ? ['--youtube-id', youtubeId] : [source]), ...(mode === 'instruments' ? ['--instruments'] : []), ...(library.folder ? ['--library', library.folder] : []), ...(lyricsTitle ? ['--lyrics-title', lyricsTitle, '--lyrics-artist', lyricsArtist] : [])];
-    const child = spawn(python, args, { cwd: root, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, PYTHONUTF8: '1' } });
+    const child = spawn(python, args, { cwd: root, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'], env: studioEnvironment() });
     const running = { child, sender: event.sender, project: '', cancelled: false, reused: false, output: '', failure: '', lyricsStatus: '', lyricsDiagnostic: '', lyricsDirectory: '', jobId: typeof options?.jobId === 'string' ? options.jobId : '', background: options?.background === true }; active = running;
     const decoder = new StringDecoder('utf8');
-    const consumeLine = line => { const text = line.trim(); if (text.startsWith('Projeto: ')) running.project = text.slice(9).trim(); if (text.startsWith('LetraDiretorio: ')) running.lyricsDirectory = text.slice(16).trim(); if (text.startsWith('LetraStatus: ')) running.lyricsStatus = text.slice(13).trim(); if (text.startsWith('LetraDiagnostico: ')) running.lyricsDiagnostic = text.slice(18).trim(); if (text.startsWith('Falha ao salvar na biblioteca:')) running.failure = text; if (text === 'Reutilizando projeto já preparado.') running.reused = true; if (/^(Obtendo áudio|Baixando áudio|Convertendo áudio|Áudio já preparado|Procurando projeto|Reutilizando projeto|Salvando projeto|Separando instrumental|Separando voz principal|Buscando letra|Sincronizando palavras)/.test(text)) send(event.sender, { status: 'processing', message: text, jobId: running.jobId, background: running.background }); };
+    const consumeLine = line => { const text = line.trim(); if (text.startsWith('Projeto: ')) running.project = text.slice(9).trim(); if (text.startsWith('LetraDiretorio: ')) running.lyricsDirectory = text.slice(16).trim(); if (text.startsWith('LetraStatus: ')) running.lyricsStatus = text.slice(13).trim(); if (text.startsWith('LetraDiagnostico: ')) running.lyricsDiagnostic = text.slice(18).trim(); if (text.startsWith('Falha ao salvar na biblioteca:')) running.failure = text; if (text === 'Reutilizando projeto já preparado.') running.reused = true; if (/^(Obtendo áudio|Baixando áudio|Convertendo áudio|Áudio já preparado|Procurando projeto|Reutilizando projeto|Salvando projeto|Separando instrumental|Separando voz principal|Buscando letra|Sincronizando palavras|Sincronizando sílabas)/.test(text)) send(event.sender, { status: 'processing', message: text, jobId: running.jobId, background: running.background }); };
     child.stdout.on('data', data => { running.output += decoder.write(data); const lines = running.output.split(/\r?\n/); running.output = lines.pop(); lines.forEach(consumeLine); });
     child.stderr.on('data', () => {});
     return await new Promise((resolve, reject) => {
@@ -95,13 +99,14 @@ function registerStudioProcess({ ipcMain, dialog, rendererServer, root, userData
           if (!entries.length) throw new Error('O projeto não contém as faixas esperadas.');
           let lyrics;
           if (job.background && job.lyricsStatus === 'word' && job.lyricsDirectory) {
-            const lyricsRoot = library.folder ? path.join(library.folder, 'DoReMiFode Studio', 'letras') : path.join(root, '.studio-data', 'lyrics');
+            const lyricsRoot = library.folder ? path.join(library.folder, 'DoReMiFode Studio', 'letras') : path.join(dataRoot, 'lyrics');
             const directory = await fsp.realpath(job.lyricsDirectory); const base = await fsp.realpath(lyricsRoot);
             if (path.dirname(directory) !== base || !/^[a-f0-9]{64}$/.test(path.basename(directory))) throw new Error('A letra preparada não está em uma pasta válida.');
             const lyricFile = path.join(directory, 'palavras.json'); const stat = await fsp.lstat(lyricFile);
             if (!stat.isFile() || stat.isSymbolicLink() || stat.size > 1_000_000) throw new Error('A letra preparada está indisponível.');
             lyrics = JSON.parse(await fsp.readFile(lyricFile, 'utf8'));
             if (lyrics.format !== 'word' || !Array.isArray(lyrics.lines)) throw new Error('A letra preparada é inválida.');
+            lyrics = await preferredLyrics(directory, lyrics);
           }
           if (job.background && lyrics && mode === 'karaoke' && entries.length === 3) prepared.set(youtubeId ? `youtube:${youtubeId}` : `local:${options.source}`, { directory: job.project, entries, lyrics });
           if (!job.background) rendererServer.setStudioDirectory(job.project, entries.map(item => item.file));

@@ -12,7 +12,7 @@ export function preparationLabel(state?: Preparation): string {
   if (!state || state.status === 'waiting') return 'Aguardando';
   if (state.status === 'failed') return 'Não foi possível preparar a música';
   if (state.status === 'audio-ready') return state.playable ? 'Música pronta para cantar' : 'Não foi possível concluir a preparação';
-  if (/Buscando letra|Sincronizando palavras/i.test(state.message)) return 'Etapa 3/3';
+  if (/Buscando letra|Sincronizando palavras|Sincronizando sílabas/i.test(state.message)) return 'Etapa 3/3';
   if (/Separando|Salvando projeto/i.test(state.message)) return 'Etapa 2/3';
   return 'Etapa 1/3';
 }

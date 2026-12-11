@@ -22,5 +22,6 @@ docs/*.zip
 # Studio: ambientes, modelos e músicas de trabalho ficam somente neste computador.
 .studio-venv*/
 .studio-data/
+.codex-syllable-eval/
 musicas/
 __pycache__/

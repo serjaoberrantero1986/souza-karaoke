@@ -196,6 +196,7 @@ svg { flex-shrink: 0; }
 .player-side-panel .modal { width: 100%; max-height: 100%; }
 
 .queue-shortcut { position: fixed; right: 28px; bottom: 22px; z-index: 35; }
+.backup-indicator { position: fixed; left: 18px; bottom: 18px; z-index: 40; border: 1px solid var(--accent); }
 .photo-gallery { overflow: auto; padding: 24px; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; }
 .photo-gallery article { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
 .photo-gallery img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 7px; }

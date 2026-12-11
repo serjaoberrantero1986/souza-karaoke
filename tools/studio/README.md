@@ -26,6 +26,22 @@ Para continuar em outro computador pelo Codex Cloud, consulte [CLOUD.md](CLOUD.m
 
 ## Reanálise de palavras atrasadas
 
+### Sincronização silábica automática
+
+Quando existe `.studio-data/syllable-runtime.json`, a preparação tenta produzir
+`silabas.json` ao lado de `palavras.json`, sem substituir a letra original ou o
+alinhamento por palavra. O player usa a versão silábica somente quando a voz e
+a letra de origem conferem; em falha ou ausência do mecanismo, usa a versão por
+palavra. Alguns tempos são estimados a partir de palavras; o resultado não é uma
+medição vocal validada nem garante letras corretas em todas as gravações.
+
+Neste computador, o mecanismo foi instalado em `.studio-venv-syllables` e seus
+recursos em `.studio-data/syllable-runtime`. Ambos ficam fora do Git. A rotina
+de empacotamento completo para Windows copia os recursos necessários para uma
+pasta portátil, sem incluir a biblioteca pessoal ou tokens. O modelo usado é
+Echora Kara 300M (pesos CC BY-NC 4.0; código AGPL-3.0); sua licença e as dos
+demais componentes precisam ser analisadas antes de qualquer distribuição.
+
 Na preparação automática da fila, o Studio busca no LRCLIB uma letra com artista,
 título e duração compatíveis e a guarda como candidata em um diretório separado.
 Quando o alinhador isolado está disponível, usa a faixa de vozes para gerar tempos
@@ -78,10 +94,8 @@ demonstram precisão geral nem provam que todas as pausas legítimas serão pres
 
 ## Preparar e executar no Windows
 
-O fluxo integrado procura por padrão `.studio-venv312\Scripts\python.exe` na
-raiz do checkout. O instalador atual não inclui automaticamente o ambiente Python,
-os scripts do Studio nem os modelos: o uso em uma instalação limpa ainda precisa
-ser preparado e validado. Para desenvolvimento local, na raiz do repositório:
+O fluxo de desenvolvimento procura por padrão `.studio-venv312\Scripts\python.exe`
+na raiz do checkout. Para desenvolvimento local, na raiz do repositório:
 
 ```powershell
 py -3.12 -m venv .studio-venv312
@@ -89,6 +103,20 @@ py -3.12 -m venv .studio-venv312
 .\.studio-venv312\Scripts\python.exe tools/studio/prepare_metadata.py
 pnpm dev
 ```
+
+Para gerar o pacote completo Windows x64 nesta máquina, `pnpm package:win` monta
+três interpretadores Python isolados, os modelos locais, FFmpeg, Deno e o código
+de preparação em uma área temporária ignorada pelo Git. Requer os três ambientes
+`.studio-venv312`, `.studio-venv-lyrics` e `.studio-venv-syllables` já preparados,
+os modelos em `.studio-data/models` e `.studio-data/syllable-runtime`, além dos
+pacotes Python incorporável, Deno verificado e `yt-dlp-ejs` em
+`.studio-data/release-inputs`. A montagem inclui somente o identificador público
+do cliente Google, sem chave secreta, tokens, músicas ou biblioteca pessoal.
+Cada geração usa uma pasta própria em `apps/desktop/release`, sem substituir
+versões anteriores. Para transportar o aplicativo, copie toda a pasta
+`win-unpacked`, mantendo seus arquivos juntos. O instalador monolítico não foi
+concluído e não deve ser usado. Serviços online ainda exigem acesso, credenciais
+e autorização; a execução e a restauração precisam ser testadas em um Windows limpo.
 
 Configure o PIN em **Configurações → Operador remoto**, abra **AI Studio** e
 escolha a música. Para diagnóstico pelo terminal, o processamento também pode ser
