@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DoRéMiFode · Continuidade</title>
+<style>
+body{background:#111;color:white;font:18px/1.5 system-ui;margin:8vh auto;padding:1rem;max-width:38rem}
+button,textarea{font:inherit;border-radius:12px;padding:1rem}
+button{background:#92ff22;color:#111;font-weight:bold;cursor:pointer}
+textarea{background:#222;color:white;width:100%;box-sizing:border-box}
+</style>
+<h1>DoRéMiFode</h1>
+<button data-etapa="P05D.3">Avançar</button>
+<p role="status">Copie o pedido e envie na conversa para autorizar somente esta etapa.</p>
+<textarea rows="10" readonly aria-label="Pedido de autorização"></textarea>
+<script>
+const button = document.querySelector('button')
+const field = document.querySelector('textarea')
+const statusLine = document.querySelector('p')
+const id = button.dataset.etapa
+button.textContent = 'Avançar · Copiar pedido ' + id
+field.value = 'Autorizo somente ' + id + ' do cronograma prioritário em docs/architecture/studio-checklist.md. Consulte AGENTS.md e a skill doremifode-project-guardrails. Confira o Git e o diário. Se a etapa divergir, pare e explique. Informe escopo, caminhos, riscos e validação antes de agir. Execute ou retome apenas essa etapa, registre evidências, atualize o checklist e o botão, mostre o resultado e aguarde nova autorização. Sem commit ou push.'
+button.onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(field.value)
+    statusLine.textContent = 'Pedido copiado. Cole e envie na conversa.'
+  } catch {
+    field.select()
+    statusLine.textContent = 'Texto selecionado. Use Ctrl+C para copiar e cole na conversa.'
+  }
+}
+</script>
+</html>

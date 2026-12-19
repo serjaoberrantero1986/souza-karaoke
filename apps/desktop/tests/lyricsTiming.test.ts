@@ -17,6 +17,8 @@ describe('tempo da letra', () => {
     expect(lyricActiveLines(overlapping, .5)).toEqual([]);
     expect(lyricActiveLines(overlapping, 2.5).map(line => line.text)).toEqual(['voz', 'coral']);
     expect(lyricActiveLines(overlapping, 3.5).map(line => line.text)).toEqual(['voz']);
-    expect(lyricActiveLines(overlapping, 5).map(line => line.text)).toEqual(['coral']);
+    expect(lyricActiveLines(overlapping, 5).map(line => line.text)).toEqual(['voz']);
+    expect(lyricActiveLines(overlapping, 6)).toEqual([]);
+    expect(lyricActiveLines(overlapping, 2.5)).toEqual(overlapping);
   });
 });

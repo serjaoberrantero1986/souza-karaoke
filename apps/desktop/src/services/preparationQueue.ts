@@ -6,7 +6,9 @@ import { useUiStore } from '../stores/uiStore';
 type Desktop = NonNullable<Window['desktop']>;
 export function preparationDetail(code?: string): string {
   switch (code) {
-    case 'lyrics-not-found': return 'Não foi encontrada uma letra sincronizada compatível. Tente outra versão da música ou tente novamente mais tarde.';
+    case 'lyrics-not-found': return 'Não foi encontrada uma letra nesta busca. Experimente outra versão da música.';
+    case 'lyrics-uncertain': return 'Não foi possível confirmar a letra sincronizada desta versão. Confira o artista e o título ou escolha outra gravação.';
+    case 'lyrics-service': return 'Não foi possível consultar as letras agora. Verifique a conexão e tente novamente em instantes.';
     case 'alignment-unavailable': return 'A letra foi encontrada, mas o recurso necessário para sincronizá-la não está disponível neste computador.';
     case 'alignment-failed': return 'A letra foi encontrada, mas a sincronização não foi concluída. Tente novamente; o áudio preparado foi preservado.';
     case 'lyrics-error': return 'Ocorreu uma falha ao buscar ou preparar a letra. Confira a conexão e tente novamente.';
@@ -52,7 +54,7 @@ export class PreparationQueue {
     const jobId = crypto.randomUUID(); this.active = { key, jobId, cancelling: false };
     this.update(key, { status: 'processing', message: 'Preparando áudio…' });
     try {
-      const result = await this.desktop.studioStart({ source: track.filePath || '', youtubeId: track.youtubeVideoId, mode: 'karaoke', background: true, jobId, title: track.title, artist: track.artist });
+      const result = await this.desktop.studioStart({ source: track.filePath || '', youtubeId: track.youtubeVideoId, mode: 'karaoke', background: true, jobId, title: track.title, artist: track.artist, trackSeconds: track.duration });
       const lyricsMessage = result.status === 'completed' && result.lyricsStatus === 'word' ? 'letra por palavra gerada · revisão pendente' : result.status === 'completed' && result.lyricsStatus === 'line' ? 'letra por linha encontrada · alinhamento pendente' : result.status === 'completed' && result.lyricsStatus === 'error' ? 'falha ao buscar letra' : 'letra ainda pendente';
       this.update(key, result.status === 'cancelled' ? { status: 'waiting', message: 'Aguardando preparação' } : { status: 'audio-ready', message: `Áudio preparado · ${lyricsMessage}`, canRetry: result.lyricsStatus !== 'word', playable: result.playable === true });
       if (result.status === 'completed') {
@@ -62,8 +64,9 @@ export class PreparationQueue {
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Falha ao preparar áudio.';
       const studioUnavailable = /mecanismo do Studio ainda não foi preparado/i.test(message);
-      const diagnostic = studioUnavailable ? 'studio-unavailable'
-        : /pasta da biblioteca não está disponível/i.test(message) ? 'library-unavailable' : undefined;
+      const lyricsCode = message.match(/\blyrics-(?:not-found|uncertain|service)\b/)?.[0];
+      const diagnostic = lyricsCode || (studioUnavailable ? 'studio-unavailable'
+        : /pasta da biblioteca não está disponível/i.test(message) ? 'library-unavailable' : undefined);
       const detail = preparationDetail(diagnostic);
       this.update(key, { status: 'failed', message: diagnostic ? detail : message });
       const summary = studioUnavailable ? 'ambiente de conversão do AI Studio não instalado.' : 'não foi possível preparar a música.';

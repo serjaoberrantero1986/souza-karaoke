@@ -31,7 +31,7 @@ declare global { interface Window { desktop?: {
   studioSelectLibrary: () => Promise<{ folder: string; available: boolean } | null>;
   studioActivatePrepared: (key: string) => Promise<import('../pages/studio/studioProject').PreparedPlayback>;
   studioSearch: (query: string) => Promise<{ id: string; title: string; artist: string }[]>;
-  studioStart: (options: { source: string; youtubeId?: string; mode: 'karaoke' | 'instruments'; background?: boolean; jobId?: string; title?: string; artist?: string }) => Promise<import('../pages/studio/studioProject').ProcessedStudioProject | { status: 'cancelled' }>;
+  studioStart: (options: { source: string; youtubeId?: string; mode: 'karaoke' | 'instruments'; background?: boolean; jobId?: string; title?: string; artist?: string; trackSeconds?: number }) => Promise<import('../pages/studio/studioProject').ProcessedStudioProject | { status: 'cancelled' }>;
   studioCancel: (jobId?: string) => Promise<boolean>;
   studioListen: (callback: (update: { status: 'processing'; message: string; jobId?: string; background?: boolean }) => void) => () => void;
   loadYoutubeKey: () => Promise<string>;

@@ -13,6 +13,10 @@ export function lyricActiveLines(lines: LyricsLine[], seconds: number): LyricsLi
   const ms = Math.max(0, seconds) * 1000;
   const active = lines.filter(line => line.start_ms <= ms && line.end_ms > ms);
   if (active.length) return active;
-  const past = lines.filter(line => line.start_ms <= ms).sort((a, b) => b.start_ms - a.start_ms);
-  return past.length ? [past[0]] : [];
+  // A última a terminar pode ter começado antes do coral.
+  let last: LyricsLine | undefined;
+  for (const line of lines) {
+    if (line.end_ms <= ms && (!last || line.end_ms >= last.end_ms)) last = line;
+  }
+  return last && ms - last.end_ms < 1500 ? [last] : [];
 }

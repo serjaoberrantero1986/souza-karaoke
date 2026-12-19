@@ -20,5 +20,11 @@ function highlighted(line: LyricsLine, time: number): ReactNode[] {
 export function LyricsView({ lines, time }: { lines: LyricsLine[]; time: number }) {
   const current = lyricActiveLines(lines, time);
   const next = lines.filter(line => line.start_ms > time * 1000).sort((a, b) => a.start_ms - b.start_ms)[0];
-  return <div className="prepared-lyrics" aria-label="Letra sincronizada"><div className="prepared-lyrics-current">{current.length ? current.map((line, index) => <div key={`${line.start_ms}-${index}`}>{highlighted(line, time)}</div>) : 'Prepare-se para cantar'}</div>{next && <div className="prepared-lyrics-next">{next.text}</div>}</div>;
+  const intro = lines.length > 0 && time * 1000 < lines[0].start_ms;
+  return <div className="prepared-lyrics" aria-label="Letra sincronizada">
+    <div className="prepared-lyrics-current">{current.length ? current.map(line =>
+      <div key={lines.indexOf(line)}>{highlighted(line, time)}</div>
+    ) : intro ? 'Prepare-se para cantar' : '\u00a0'}</div>
+    {next && <div className="prepared-lyrics-next">{next.text}</div>}
+  </div>;
 }

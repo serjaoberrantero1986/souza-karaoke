@@ -1,5 +1,6 @@
 const fs = require('node:fs/promises');
 const path = require('node:path');
+const { preferredLyrics } = require('./prepared-lyrics.cjs');
 
 // Read existing portable projects without changing the library or its files.
 async function listPreparedLibrary(folder) {
@@ -17,6 +18,7 @@ async function listPreparedLibrary(folder) {
       const [metaStat, wordsStat] = await Promise.all([fs.lstat(path.join(root, 'metadata.json')), fs.lstat(path.join(root, 'palavras.json'))]);
       if (!metaStat.isFile() || !wordsStat.isFile() || metaStat.size > 1000000 || wordsStat.size > 1000000) continue;
       const [meta, words] = await Promise.all(['metadata.json', 'palavras.json'].map(async name => JSON.parse(await fs.readFile(path.join(root, name), 'utf8'))));
+      if (words.requiresSyllables && !(await preferredLyrics(root, words))) continue;
       if (/^[a-f0-9]{64}$/i.test(meta.sourceSha256) && typeof meta.title === 'string' && typeof meta.artist === 'string' && words.format === 'word' && Array.isArray(words.lines) && words.lines.length) lyrics.set(meta.sourceSha256, meta);
     } catch { /* An incomplete or inaccessible entry is not ready. */ }
   }

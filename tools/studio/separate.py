@@ -146,6 +146,7 @@ def main():
     parser.add_argument("--library", type=Path, help="Pasta escolhida para preservar os projetos.")
     parser.add_argument("--lyrics-title", help="Título da música para pesquisa de letra.")
     parser.add_argument("--lyrics-artist", help="Artista da música para pesquisa de letra.")
+    parser.add_argument("--track-seconds", type=float)
     parser.add_argument("--vocal-model", default="UVR-MDX-NET-Inst_HQ_3.onnx")
     parser.add_argument("--choir-model", default="UVR_MDXNET_KARA_2.onnx")
     parser.add_argument("--start", type=float, default=0, help="Início do trecho, em segundos.")
@@ -170,8 +171,27 @@ def main():
         print("Procurando projeto já preparado...", flush=True)
         job = find_project(library_jobs, None, args.instruments, validate_audio, args.vocal_model, args.choir_model, args.youtube_id)
         reused = bool(job)
+    check_lyrics = args.lyrics_title and not args.instruments and args.start == 0 and args.duration is None
+    results = None
+    if check_lyrics:
+        from lyrics_pipeline import cached_candidate, preflight, save_candidate, preparation_candidate
+        lyrics_root = args.library / 'DoReMiFode Studio' / 'letras' if args.library else DATA / 'lyrics'
+
+        def check(seconds):
+            nonlocal results
+            if results is None:
+                print("Buscando letra sincronizada...", flush=True)
+            results, reason = preflight(args.lyrics_title, args.lyrics_artist or '', seconds, results)
+            if reason:
+                print(f"LetraDiagnostico: {reason}", flush=True)
+                print("LetraStatus: blocked", flush=True)
+            return not reason
+
     if args.youtube_id and not job:
-        from youtube_source import prepare
+        from youtube_source import prepare, VIDEO_ID
+        if check_lyrics and VIDEO_ID.fullmatch(args.youtube_id) and not (DATA / 'youtube-sources' / f'{args.youtube_id}.wav').is_file():
+            if not check(args.track_seconds):
+                return
         args.audio = prepare(args.youtube_id)
     if args.start == 0 and args.duration is None and not args.references:
         if not job:
@@ -181,6 +201,21 @@ def main():
             if not job:
                 job = find_project(DATA / "jobs", args.audio, args.instruments, validate_audio, args.vocal_model, args.choir_model)
             reused = bool(job)
+    if check_lyrics:
+        if job:
+            existing = json.loads((job / 'manifest.json').read_text(encoding='utf-8'))
+            digest, seconds = existing['sourceSha256'], existing['durationSeconds']
+        else:
+            import soundfile as sf
+            with args.audio.open('rb') as stream:
+                digest = hashlib.file_digest(stream, 'sha256').hexdigest()
+            try:
+                seconds = sf.info(args.audio).duration
+            except (OSError, RuntimeError):
+                seconds = args.track_seconds
+        _, cached = cached_candidate(lyrics_root, digest, args.lyrics_title, args.lyrics_artist)
+        if not cached and not check(seconds):
+            return
     if not job:
         job = process(args.audio, args.vocal_model, args.choir_model, args.start, args.duration, args.instruments)
     if library_jobs and job.parent.resolve() != library_jobs.resolve() and args.start == 0 and args.duration is None and not args.references:
@@ -191,16 +226,18 @@ def main():
         except (OSError, ValueError) as error:
             print(f"Falha ao salvar na biblioteca: {error}", flush=True)
             raise
-    if args.lyrics_title and not args.instruments and args.start == 0 and args.duration is None:
-        print("Buscando letra sincronizada...", flush=True)
+    if check_lyrics:
         try:
-            from lyrics_pipeline import save_candidate
             manifest = json.loads((job / 'manifest.json').read_text(encoding='utf-8'))
-            lyrics_root = args.library / 'DoReMiFode Studio' / 'letras' if args.library else DATA / 'lyrics'
-            lyrics = save_candidate(lyrics_root, manifest, args.lyrics_title, args.lyrics_artist or '')
+            if results is not None:
+                lyrics = save_candidate(lyrics_root, manifest, args.lyrics_title, args.lyrics_artist or '',
+                                        lambda title, artist, duration: preparation_candidate(results, title, artist, duration),
+                                        references=results)
+            else:
+                lyrics = save_candidate(lyrics_root, manifest, args.lyrics_title, args.lyrics_artist or '')
             precision = lyrics['precision']
-            diagnostic = 'lyrics-not-found' if precision == 'none' else ''
-            if precision == 'line':
+            diagnostic = 'lyrics-uncertain' if precision == 'none' else ''
+            if precision in ('line', 'plain'):
                 lyrics_python = Path(os.environ.get('KARAOKE_LYRICS_PYTHON') or (ROOT / '.studio-venv-lyrics' / ('Scripts/python.exe' if os.name == 'nt' else 'bin/python')))
                 vocal_name = manifest.get('stems', {}).get('Voz principal e coral')
                 if lyrics_python.is_file() and vocal_name:
@@ -224,7 +261,7 @@ def main():
                 if (syllable_config.is_file() or os.environ.get('KARAOKE_PACKAGED_RUNTIME')) and lyrics_python.is_file():
                     print('Sincronizando sílabas da letra...', flush=True)
                     try:
-                        subprocess.run([str(lyrics_python), '-u', str(ROOT / 'tools/studio/syllable_prepare.py'), lyrics['directory'], str(vocal), str(round(manifest['durationSeconds'] * 1000)), str(syllable_config)], env=environment, timeout=1860, check=True)
+                        subprocess.run([str(lyrics_python), '-u', str(ROOT / 'tools/studio/syllable_prepare.py'), lyrics['directory'], str(vocal), str(round(manifest['durationSeconds'] * 1000)), str(syllable_config), str(MODELS / 'whisper'), str(job)], env=environment, timeout=1860, check=True)
                     except (OSError, subprocess.SubprocessError, ValueError):
                         print('Sincronização por palavra mantida.', flush=True)
                 print(f"LetraDiretorio: {lyrics['directory']}", flush=True)

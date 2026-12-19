@@ -6,6 +6,24 @@ import { trackFromYoutubeLink } from '../src/services/youtube/catalog';
 
 afterEach(() => { useQueueStore.getState().reset(); usePreparationStore.setState({ entries: {} }); });
 describe('fila de preparação', () => {
+  it('libera a próxima música quando a primeira não tem letra', async () => {
+    const start = vi.fn().mockRejectedValueOnce(new Error('Error invoking remote method: lyrics-not-found'))
+      .mockResolvedValueOnce({ status: 'completed', lyricsStatus: 'word', playable: true });
+    const coordinator = new PreparationQueue({ studioListen: () => () => {}, studioStart: start } as unknown as NonNullable<Window['desktop']>);
+    coordinator.start();
+    try {
+      const first = { ...trackFromYoutubeLink('M7lc1UVf-VE'), duration: 201 };
+      const next = trackFromYoutubeLink('dQw4w9WgXcQ');
+      useQueueStore.getState().addToQueue(first);
+      useQueueStore.getState().addToQueue(next);
+      await vi.waitFor(() => expect(usePreparationStore.getState().entries[`youtube:${next.youtubeVideoId}`]?.playable).toBe(true));
+      expect(start).toHaveBeenCalledTimes(2);
+      expect(start.mock.calls[0][0].trackSeconds).toBe(201);
+      expect(usePreparationStore.getState().entries[`youtube:${first.youtubeVideoId}`]).toMatchObject({
+        status: 'failed', message: expect.stringContaining('Não foi encontrada'),
+      });
+    } finally { coordinator.stop(); }
+  });
   it('prepara uma música por vez e compartilha pedidos repetidos', async () => {
     const finish: Array<(value: { status: 'completed' }) => void> = [];
     const desktop = { studioListen: () => () => {}, studioStart: vi.fn(() => new Promise(resolve => { finish.push(resolve); })) } as unknown as NonNullable<Window['desktop']>;

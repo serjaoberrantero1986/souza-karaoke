@@ -94,3 +94,9 @@ def prepare(directory, vocal, duration_ms, config_file):
 
 if __name__ == '__main__':
     prepare(sys.argv[1], sys.argv[2], int(sys.argv[3]), sys.argv[4])
+    if len(sys.argv) > 5:
+        try:
+            from lyric_integrity import check
+            check(sys.argv[1], sys.argv[2], int(sys.argv[3]), sys.argv[5], *sys.argv[6:7])
+        except Exception as error:
+            print('Revisão indisponível. Sincronização original preservada.', type(error).__name__)

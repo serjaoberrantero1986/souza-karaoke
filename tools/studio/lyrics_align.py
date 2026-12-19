@@ -48,6 +48,54 @@ def existing_alignment(directory, vocal):
     return vocal_hash, False
 
 
+def voice_metrics(expected, heard):
+    """Maior subsequência comum. Cada palavra reconhecida só conta uma vez."""
+    from recording import normalize
+    a, b = normalize(expected).split(), normalize(heard).split()
+    if not a or not b or len(a) > 1200 or len(b) > 1800:
+        raise ValueError('Texto insuficiente ou extenso demais para conferir a voz.')
+    from array import array
+    table = [array('H', [0]) * (len(b) + 1)]
+    for word in a:
+        prev = table[-1]
+        row = array('H', [0])
+        for j, other in enumerate(b):
+            row.append(prev[j] + 1 if word == other else max(prev[j + 1], row[-1]))
+        table.append(row)
+    i, j = len(a), len(b)
+    matched = table[i][j]
+    pairs = [(i, j)]
+    while i and j:
+        if a[i-1] == b[j-1]:
+            i -= 1
+            j -= 1
+            pairs.append((i, j))
+        elif table[i-1][j] >= table[i][j-1]:
+            i -= 1
+        else:
+            j -= 1
+    pairs.append((-1, -1))
+    gap = 0
+    repeated = False
+    for end, start in zip(pairs, pairs[1:]):
+        for k, tokens in enumerate((a, b)):
+            lo, hi = start[k] + 1, end[k]
+            size = hi - lo
+            gap = max(gap, size)
+            # Em trechos distantes, diferenças de reconhecimento podem
+            # coincidir com um verso curto. Exigir omissão sem substituição.
+            omission = end[1-k] - start[1-k] == 1
+            if size >= 4:
+                phrase = tokens[lo:hi]
+                adjacent = tokens[hi:hi+size] == phrase or (lo >= size and tokens[lo-size:lo] == phrase)
+                if adjacent or (omission and size >= 8 and any(
+                        tokens[pos:pos+size] == phrase for pos in range(len(tokens)-size+1)
+                        if pos + size <= lo or pos >= hi)):
+                    repeated = True
+    return dict(textCoverage=matched/len(a), voiceCoverage=matched/len(b),
+                longestGap=gap, unmatchedRepeat=repeated)
+
+
 def align(directory, vocal, duration_ms, model):
     directory, vocal = Path(directory), Path(vocal)
     result_path = directory / 'palavras.json'
@@ -60,6 +108,14 @@ def align(directory, vocal, duration_ms, model):
         raise ValueError('Não há linhas para alinhar.')
     text = '\n'.join(source_lines)
     language = language_for(text)
+    metrics = None
+    if payload.get('verifyVoice'):
+        transcript = model.transcribe(str(vocal), language=language, verbose=None,
+                                      temperature=0, condition_on_previous_text=False, fp16=False)
+        metrics = voice_metrics(text, transcript.text)
+        if (min(metrics['textCoverage'], metrics['voiceCoverage']) < .65
+                or metrics['longestGap'] >= 12 or metrics['unmatchedRepeat']):
+            raise ValueError('A letra de outra gravação diverge da voz local.')
     result = model.align(str(vocal), text, language=language, original_split=True, verbose=False)
     lines = convert_alignment(result, duration_ms)
     if len(lines) < max(1, math.ceil(len(source_lines) * .4)):
@@ -69,6 +125,15 @@ def align(directory, vocal, duration_ms, model):
             line['text'] = original
     output = {'schemaVersion': 1, 'format': 'word', 'status': 'candidate', 'alignedBy': 'stable-ts',
               'language': language, 'vocalSha256': vocal_hash, 'lines': lines}
+    if payload.get('format') == 'plain':
+        from syllable_repair import key
+        output['requiresSyllables'] = len(lines) != len(source_lines) or any(
+            key(original) != ''.join(key(word['text']) for word in line['words'])
+            for original, line in zip(source_lines, lines))
+    if metrics:
+        output['voiceCheck'] = metrics
+        if any(b['start_ms'] < a['end_ms'] for a, b in zip(lines, lines[1:])):
+            output['requiresSyllables'] = True
     with tempfile.NamedTemporaryFile('w', encoding='utf-8', suffix='.tmp', prefix='.palavras-', dir=directory, delete=False) as stream:
         temporary = Path(stream.name)
         json.dump(output, stream, ensure_ascii=False)

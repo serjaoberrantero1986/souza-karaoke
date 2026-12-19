@@ -1,10 +1,98 @@
 # DoRéMiFode AI Studio — checklist de continuidade
 
-Última revisão: 07/12/2026. Este documento é o mapa de trabalho entre sessões e
+Última revisão: 19/12/2026. Este documento é o mapa de trabalho entre sessões e
 ambientes. Antes de iniciar uma etapa, conferir o estado real do Git, os arquivos
 e as instruções de `AGENTS.md`. Atualizar o checklist somente com a autorização
 aplicável e distinguir implementação, validação e pendências. Marcar uma caixa
 somente quando o item tiver sido concluído e sua evidência registrada.
+
+## Cronograma prioritário de 18/12/2026
+
+✅ P00 Planejamento registrado. **Próxima etapa P05D.3, aguardando autorização.**
+As 38 etapas de P01 a P21, incluindo P05A–P05G, P05D.1–P05D.4, P05D.2A, P08A–P08C e P09A–P09C,
+têm prioridade sobre as listas históricas abaixo. Seguir a ordem escrita. Uma etapa por
+autorização, na ordem indicada. Cada entrega inclui testes pertinentes e registro.
+O prazo de cada etapa depende dos testes reais. Reestimar após medir P01.
+✅ concluída com evidência · 🟡 parcial · ⛔ bloqueada · ⬜ pendente.
+Para preparar a próxima solicitação, abra [Avançar](avancar.html) no navegador local.
+
+### Ciclo 1 — reduzir espera sem perder músicas
+
+- ✅ P01 [Diagnóstico da fila, tempos e contratos](p01-diagnostico.md). Separação e alinhamento reais, serviço de letras simulado e leitura da biblioteca.
+- ✅ P02 Identificação de artista, título, versões indicadas e duração do manifesto. Título bruto preservado para novos candidatos. Ver diário para limitações.
+- ✅ P03 Consultar biblioteca e antecipar busca antes da separação. Reutilizar resposta e validar duração. Distinguir busca vazia, dúvida e serviço indisponível. Liberar a fila em caso de falha.
+- ✅ P04 Texto sem tempos alinhado à voz, sem marcação manual. [Comparação de palavras, sílabas, pausas, repetições e plateia](p04-alinhamento.md).
+- ✅ P05A Identificar duplas brasileiras e canais oficiais. Tratar “e” e “&” apenas no artista, evitar duplicação e preservar versão, duração e cache anterior.
+- ✅ P05B Até cinco consultas distintas ao LRCLIB por pedido, grafias da dupla, simplificação de participação e promoção apenas na consulta, título isolado e revalidação original. Parar ao encontrar candidato compatível ou falhar a conexão.
+- ✅ P05C Separar composição provável de gravação compatível. Validar artista e título normalizados, versões, edições, local e duração antes de aceitar ou salvar tempos.
+- ✅ P05D Após esgotar a busca direta, usar apenas o texto de uma gravação alternativa da mesma composição. Conferir contra transcrição da voz local antes de gerar palavras e sílabas. Ver limites no diário.
+- ✅ P05D.1 Integridade da letra. Conferir lacunas, alongamentos e sobreposições, consultar pares de frases dos resultados disponíveis, recuperar uma frase confirmada pela voz, inclusive no início. Triagem de coral por energia relativa, sem alteração visual.
+- ✅ P05D.2 Seleção híbrida em memória, transições curtas confirmadas por palavras, última frase pelo fim e pausa de até 1,5 s. Testes de duetos, pausas e busca manual.
+- ✅ P05D.2A Reservar o temporizador geral para intervalo, pontuação e foto. Durante a música, cada motor informa posição e término.
+- ⬜ P05D.3 Comparar qualidade, manter versão anterior restaurável e impedir substituição silenciosa de sincronizações prontas.
+- ⬜ P05D.4 Lixeira do administrador com confirmação. Refazer só a letra, reconverter ou excluir dados preparados e cache da gravação. Proteger originais e arquivos compartilhados.
+- ⬜ P05E Medir cobertura e erros do LRCLIB. Comparar fontes complementares por qualidade, disponibilidade, termos e custo. Apresentar resultados antes de integrar outro provedor.
+- ⬜ P05F Melhorar Tentar novamente conforme a causa, sem repetir inutilmente consultas nem descartar trabalho válido.
+- ⬜ P05G Comparar antes e depois em pelo menos 30 músicas incluindo os quatro exemplos, sertanejo, rock nacional e internacional, MPB, gospel e versões ao vivo. Distinguir retorno da busca, compatibilidade e reprodução validada.
+- ⬜ P06 Retomar etapas por gravação, versão do motor e integridade. Testar falha, encerramento e nova tentativa. Invalidar apenas dependências afetadas. Excluir parciais de prontos e backup. Limpeza restrita ao cache próprio.
+- ⬜ P07 Antecipar apenas consultas de letra das próximas músicas com limite, cancelamento, deduplicação e espera após falha temporária. Manter uma única conversão por vez. Validar remoção e reordenação.
+- ⬜ P08 Manter três etapas visuais (letra, áudio, sincronização), progresso real e notificações específicas em português. Testar repetição sem duplicar avisos e continuidade da fila.
+- ⬜ P08A Criar dois modelos responsivos com temas claro e escuro automáticos. Seguir as prévias aprovadas de [música ambiente](notificacao-musical.png) e [avisos compactos](notificacao-compacta.png). Usar texto dinâmico, sem incorporar os exemplos das imagens. Faixa com fade à direita, sem flecha. Reservar logotipo circular, nome personalizado (inclusive em branco), título, artista e nota neon para música ambiente. Nos avisos, usar ícone circular por evento, título, descrição e brilho discreto. Testar contraste, nomes longos e escala na TV.
+- ⬜ P08B Animar entrada pela esquerda e saída gradual, sem som. Na faixa musical, ondulação sutil e rastros neon, com pulsação da nota se houver sinal de áudio disponível. Permanência inicial de 6 s para música e 4 s para avisos. Evitar sobreposição e respeitar redução de movimento.
+- ⬜ P08C Mostrar a faixa no canto inferior esquerdo uma vez por início efetivo de música ambiente. Não repetir ao retomar ou ajustar volume. Descartar anúncios obsoletos, ocultar ao iniciar apresentação e não registrar no histórico nem nas não lidas. Usar avisos compactos para fila, preparação, erros, fotos, backup e recordes. Preservar a central e os detalhes de erros. Testar trocas rápidas, falha ao tocar e proteção da letra, contagem e pontuação.
+
+### Ciclo 2 — apresentação e controles
+
+- ⬜ P09 Retirar Voltar 10s do celular, permissões remotas e descrição. Preservar posicionamento interno e testar convidado e operador.
+- ⬜ P09A Criar perfil opcional no celular. Manter identificador independente do nome e da foto, persistir no navegador quando disponível e recuperar ao reconectar na mesma origem. Prever mudança de IP ou porta. Limpar dados temporários do computador ao encerrar a sessão. Permitir pedidos sem foto.
+- ⬜ P09B Reutilizar o editor de fotos para câmera e galeria. Oferecer corte livre e proporções 1:1, 4:3, 3:4, 16:9 e 9:16, rotação, espelhamento nos dois eixos, zoom por pinça e controle, brilho, contraste, saturação e restauração. Prévia circular do enquadramento final quadrado (alvo 512 × 512). Confirmar, editar e remover. Manter avatares fora da galeria comemorativa.
+- ⬜ P09C Mostrar avatar circular junto ao nome no celular, computador, fila, histórico da sessão e notificações. Usar iniciais sem foto, preservar miniaturas das músicas e propagar alterações aos aparelhos conectados. Respeitar o anonimato de P17.
+- ⬜ P10 Separar animação e permanência da nota. Iniciar o tempo configurado após revelar o resultado. Testar foto, próxima música, interrupção e fim da fila.
+  Mostrar nome e avatar do cantor junto à pontuação final.
+- ⬜ P11 Fazer toda nova apresentação passar pela contagem configurada após prontidão, inclusive primeira e única música, busca, histórico e celular. Não repetir ao despausar. Retirar “Prepare-se para cantar” da letra e verificar áudio e círculo.
+  Apresentar “{nome} vai cantar”, música e artista. Usar o contorno do avatar grande como indicador da contagem, com cerca de 25% da altura da tela. Verificar leitura à distância e transição sem sobrepor a letra.
+- ⬜ P12 Indicar entrada vocal na introdução e após solos usando tempos confiáveis. Testar início imediato, pausa e retomada sem sobrepor texto.
+- ⬜ P13 Reservar centro para letra e laterais para reações sem deslocar a letra a cada voto. Validar janelas pequenas, Full HD, 4K e segundo monitor.
+- ⬜ P14 Em Personalização, oferecer fontes disponíveis, negrito, itálico e tamanho limitado pelo espaço real. Prévia animada pequena com o mesmo componente, contraste e quebra de linha do palco. Testar frase longa, fonte ausente e persistência sem iniciar apresentação.
+- ⬜ P15 Ocultar controles após inatividade e restaurar por interação ou foco. Manter acessibilidade e separar tela do cantor e operador. Testar ajustes de voz e coral.
+
+### Ciclo 3 — participação do público e foto
+
+- ⬜ P16 Fixar a primeira nota válida por aparelho e apresentação. Remover a opção de troca e ignorar valor legado. Garantir bloqueio no receptor e celular, inclusive toque duplo, reconexão e reinício da mesma execução. Liberar em nova apresentação. Conferir média final e caso sem votos.
+  Vincular o voto ao identificador do participante na sessão. Editar nome ou foto não libera novo voto em nenhum modo.
+- ⬜ P17 Somente na pontuação pelo público, exibir a primeira reação imediatamente e depois no máximo uma por intervalo global configurável (padrão 10 s). Proposta para rajadas: sortear uma reação real ainda inédita entre as recebidas no intervalo e descartar as demais só da animação. Sem repetir nem acumular atrasos. Começar em lado aleatório e alternar. Nota individual grande, emoji e partículas douradas na coroa de 100. Pausar relógio com a música e limpar ao final. Testar rajadas e média independente.
+  O administrador escolhe avaliações identificadas (padrão, com nome e avatar junto ao emoji e à nota) ou anônimas (somente emoji e nota). Omitir identificação pública também em avisos de voto. Preservar controle interno de voto único e cálculo da média.
+- ⬜ P18 Vincular cantor ao aparelho do pedido. Se atingir o mínimo, mostrar uma única vez convite destacado com tirar foto ou dispensar, som curto quando permitido e aviso visual persistente. Sem abrir câmera automaticamente. Para pedido do operador ou aparelho desconhecido, definir associação explícita antes do envio. Testar dois celulares, reconexão, recusa, prévia e recebimento.
+  Usar o perfil do cantor no convite e confirmar o destinatário mesmo com nomes iguais. A foto comemorativa não substitui o avatar.
+
+### Ciclo 4 — acervo e aceite
+
+- ⬜ P19 Centralizar o caminho em Arquivos locais. Se caminhos antigos divergirem, preservar ambos até escolha explícita. Sem mover arquivos. Testar índice, histórico, playlists, duplicatas e pasta indisponível.
+- ⬜ P20 Usar biblioteca como padrão da música ambiente, mantendo pasta personalizada. Tocar somente gravações completas. Backup continua restrito a pacotes preparados. Testar restauração em pasta nova sem sobrescrever nem trocar origem silenciosamente.
+- ⬜ P21 Regressão integrada de fila, letras, pontuação, foto, controles, monitores, biblioteca e Drive. Registrar testes pendentes de interface e Windows limpo. Reconciliar itens históricos antes de propor retomada de análise vocal, gráfico, bolinha silábica, espectro e fundos.
+  Validar perfis com e sem imagem, reconexão, privacidade dos votos nos dois modos, desempenho com vários avatares e limpeza ao encerrar a sessão.
+
+### Diário de entregas
+
+| Data | Etapa | Estado e evidência | Pendência e próximo passo |
+|---|---|---|---|
+| 19/12/2026 | P05D.2A | ✅ O responsável confirmou que My Sacrifice ficou perfeita após a correção do relógio. | Desenvolvimento pausado. Retomar pela P05D.3 somente após autorização. |
+| 19/12/2026 | P05D.2A | ✅ playerStore.ts e stores.test.ts. Dois testes reproduziram avanço de 1 s antes da correção. Depois, 95 testes do desktop e tipos aprovados. Simulação de 313 atualizações de posição por fonte, fim, pausa, intervalo, busca e reinício. | Sem reprodução audiovisual no Electron. Verificar My Sacrifice com áudio. Reversão restrita ao tick do store. Biblioteca intacta. P05D.3 aguarda autorização. |
+| 19/12/2026 | P05D.2 | ✅ 91 testes desktop e tipos aprovados. Renderização React em intervalos de 100 ms com dados reais de Evidências (201,7–220,8 s), My Sacrifice (77–79,8 e 143–145 s) e Como Um Anjo (142,5–150,3 s). Seis frases em ordem, duas transições curtas sem duplicação e revisão final preservada. | Sem audição ou reprodução gráfica no Electron. Regra conservadora depende de palavras correspondentes. Reversão em prepared-lyrics.cjs, lyricsTiming.ts e LyricsView.tsx sem alterar a biblioteca. P05D.3 aguarda autorização. |
+| 19/12/2026 | P05D.1 | ✅ 74 testes Python aprovados, 1 ignorado e 9 do desktop aprovados. Cópias temporárias com vozes reais mantiveram My Sacrifice e Evidências e recuperaram 38 linhas em Como Um Anjo. Abertura e referências alternativas simuladas. My Sacrifice tem sobreposições em 78440 e 144020 ms com coral abaixo de 1% da amplitude RMS da voz principal. | Até 8 recortes, 32 pares já retornados e 1 inserção. Estimativa de coral não conclusiva. Alguns recortes sem transcrição. Cache antigo sem referências preservado. Reversão pela retirada da revisão opcional. P05D.2 deve reproduzir visualmente os sintomas antes de corrigir. Sem alteração no acervo. |
+| 19/12/2026 | P05D.1 | 🟡 lyric_integrity.py, preparação silábica e leitor Electron. Até 8 recortes e uma recuperação por música. Como Um Anjo com revisao.json separado, 38 linhas confirmadas pelo leitor, última de 144700 a 150260 ms. My Sacrifice e Evidências sem alteração em cópias temporárias. 72 testes Python aprovados, 1 ignorado e 1 teste Vitest aprovado. | Sem reprodução gráfica. Sobreposição em 137372 ms preservada por dúvida sobre coral. Retomar P05D.1. Reversão pela retirada da revisão opcional, sem tocar nos originais. |
+| 19/12/2026 | P05D | ✅ 69 testes Python aprovados e 1 ignorado. Em pastas temporárias, vozes e textos locais com troca de versão simulada. My Sacrifice gerou 36 linhas silábicas e Evidências 59. Conferência final por subsequência comum de palavras com cobertura do texto de 77,7% e 71,5% e maiores lacunas de 7 e 10 palavras. | Sem audição, teste de interface ou par real de gravações distintas. A transcrição extra custa CPU e pode errar. P05E aguarda autorização. |
+| 19/12/2026 | P05D critérios | Alternativa com artista e título normalizados iguais e duração conhecida, 3 a 500 linhas e 12 a 1200 palavras. Exige cobertura de 65% nos dois sentidos, lacuna inferior a 12 palavras, sem repetição adjacente divergente de 4 ou mais palavras nem omissão distante repetida de 8 ou mais. Bloquear qualquer repetição distante de 4 palavras rejeitou ambas as referências. | Limites provisórios para medir em P05G. Cobertura não mede precisão temporal. Uma alternativa por vez. Reavaliar cache de candidatas recusadas em P05F. Reversão pela seleção direta da P05C, preservando a conferência das alternativas já armazenadas. |
+| 19/12/2026 | P05C | ✅ recording.py, lyrics_pipeline.py e test_lyrics_pipeline.py. 63 testes Python aprovados e 1 ignorado após liberar acesso à pasta temporária. Simulações de DVD, remix, local, nomes semelhantes, duração e rejeição antes de gravar. Cache anterior preservado. | Tolerância inicial de 3 s em vez de 20 s. Local coincidente admite evento omitido. Metadados podem rejeitar versões válidas ou confundir gravações semelhantes. Sem consulta real ou audição. Medir em P05G. Reversão pela regra anterior de seleção e gravação, sem migração. P05D aguarda autorização. |
+| 19/12/2026 | P05B | ✅ 59 testes Python aprovados e 1 ignorado. Consultas reais com títulos reconstruídos e durações de referência (231, 206, 200 e 187 s) encontraram candidatos para Duas Metades, Voa Beija Flor, Lá se foi o Boi com a Corda feat. DJ Kevin e 40 Graus de Amor. Foram 5 consultas, a segunda grafia com & resolveu DJ Kevin. | Falha de rede simulada. Sem verificar IDs, duração real ou sincronização dos vídeos do print. P05C aguarda autorização. |
+| 19/12/2026 | P05A | ✅ P05 subdividida em sete etapas. recording.py e lyrics_pipeline.py ajustados. 56 testes Python aprovados, 1 ignorado. Consultas reais com títulos reconstruídos retornaram 9 resultados para Duas Metades, 14 para Voa Beija Flor, 0 com feat. DJ Kevin e 1 para 40 Graus de Amor. | Sem duração dos vídeos originais ou teste de reprodução. P05B aguarda autorização. |
+| 19/12/2026 | P04 | ✅ Texto simples com identificação estrita, cache separado por formato na mesma estrutura e proteção contra palavras incompletas. 54 testes Python e 87 desktop aprovados, 1 ignorado, tipos aprovados. | Comparação local sem audição ou consulta real. Sobreposição em Evidências 3:21. P05 aguarda autorização. |
+| 19/12/2026 | P03 | ✅ separate.py e lyrics_pipeline.py consultam antes da separação e, para vídeo novo, antes de baixar. Electron e fila distinguem três diagnósticos. 87 testes desktop e 51 Python passaram, 1 ignorado. Tipos aprovados. | Serviço simulado, sem teste online ou medição de tempo real. Texto sem tempos ainda fica pendente de P04. Sem migração. |
+| 19/12/2026 | Planejamento | ✅ Aprovadas as referências clara e escura dos dois modelos de notificação. Incluídas P08A–P08C, total de 27 etapas. | Implementação pendente. P03 segue aguardando autorização. |
+| 18/12/2026 | P02 | ✅ recording.py e lyrics_pipeline.py. Consulta pelo título limpo, comparação de versões, evento e local informados, chave antiga preservada. test_lyrics_pipeline.py cobre respostas simuladas, plateia, acentos, nomes locais e duração inválida. Suíte Python do Studio com 47 aprovações e 1 teste de link ignorado. | Sem consulta real ao LRCLIB. Metadados não comprovam identidade sonora. Sem migração. P03 aguarda autorização. |
+| 18/12/2026 | Planejamento | ✅ Inclusão aprovada de P09A–P09C e avaliações identificadas ou anônimas. Critérios complementares em P10, P11, P16–P18 e P21. | 24 etapas de execução. P02 continua aguardando autorização. |
+| 18/12/2026 | P01 | ✅ [Medições](p01-diagnostico.md). Duas separações em 40,43 s antes da ausência simulada. Alinhamento real reutilizado em 0,535 s. | Sem medir rede real. P02 aguarda autorização. |
+| 18/12/2026 | P00 | ✅ Planejamento. Base local d68950f. RemoteBridge.tsx e RemoteSettings.tsx permitem troca opcional por aparelho. separate.py chama save_candidate após separar e lyrics_pipeline.py exige syncedLyrics. | P01 aguarda autorização. Nenhuma funcionalidade nova validada. |
 
 ## Objetivo e decisões
 

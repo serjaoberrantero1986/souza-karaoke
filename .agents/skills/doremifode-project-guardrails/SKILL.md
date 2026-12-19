@@ -23,3 +23,24 @@ Use esta skill em toda análise, planejamento, depuração, alteração, teste o
 - Diferenciar processamento prévio da música e mistura em tempo real das faixas instrumental, vocal principal e backing vocals.
 - Reconhecer limitações da separação por IA, alinhamento de letras, gráficos de afinação e restrições legais/técnicas do YouTube.
 - Não publicar credenciais, dados sensíveis, mídia protegida ou arquivos grandes indevidos no Git.
+
+## Retomada entre computadores e conversas
+
+Para etapas do karaokê, ler primeiro o cronograma prioritário e o diário em
+`docs/architecture/studio-checklist.md`. Conferir branch, HEAD, mudanças locais
+e divergências conhecidas. O histórico antigo não concede autorização. Se houver
+conflito de versões ou etapa divergente, esclarecer antes de agir. O botão em
+`docs/architecture/avancar.html` apenas copia texto. Só a solicitação enviada
+pelo responsável autoriza a etapa indicada. Nunca avançar automaticamente.
+
+Antes de implementar, informar diagnóstico, caminhos, riscos, reversão e testes.
+Executar somente a etapa autorizada, preservando o design modular. Ao encerrar,
+atualizar o estado no cronograma, o diário com data, mudanças, evidências, testes
+não executados, pendências e próxima ação, e sincronizar o atributo data-etapa
+do botão com a próxima etapa permitida. Se parcial ou bloqueada, manter o mesmo
+ID para retomada. Ao terminar P21, desativar o botão até novo planejamento.
+Mostrar na resposta o checklist prioritário agrupado por ciclo, com ✅ apenas
+para itens concluídos e verificados, 🟡 parciais, ⛔ bloqueados e ⬜ pendentes.
+Relatar o que foi feito, o que falta e oferecer o link local para copiar o pedido
+e a alternativa curta “Autorizo Pxx”. Aguardar autorização explícita. Informar
+se os registros ainda são locais. Commit e push somente quando autorizados.

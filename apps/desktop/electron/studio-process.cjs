@@ -77,6 +77,7 @@ function registerStudioProcess({ ipcMain, dialog, rendererServer, root, userData
     const lyricsTitle = options?.background && typeof options?.title === 'string' ? options.title.slice(0, 200) : '';
     const lyricsArtist = options?.background && typeof options?.artist === 'string' ? options.artist.slice(0, 200) : '';
     const args = ['-u', script, ...(youtubeId ? ['--youtube-id', youtubeId] : [source]), ...(mode === 'instruments' ? ['--instruments'] : []), ...(library.folder ? ['--library', library.folder] : []), ...(lyricsTitle ? ['--lyrics-title', lyricsTitle, '--lyrics-artist', lyricsArtist] : [])];
+    if (lyricsTitle && Number.isFinite(options.trackSeconds) && options.trackSeconds > 0) args.push('--track-seconds', String(options.trackSeconds));
     const child = spawn(python, args, { cwd: root, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'], env: studioEnvironment() });
     const running = { child, sender: event.sender, project: '', cancelled: false, reused: false, output: '', failure: '', lyricsStatus: '', lyricsDiagnostic: '', lyricsDirectory: '', jobId: typeof options?.jobId === 'string' ? options.jobId : '', background: options?.background === true }; active = running;
     const decoder = new StringDecoder('utf8');
@@ -89,6 +90,10 @@ function registerStudioProcess({ ipcMain, dialog, rendererServer, root, userData
         running.output += decoder.end(); if (running.output) consumeLine(running.output);
         const job = active; active = undefined;
         if (job?.cancelled) { resolve({ status: 'cancelled' }); return; }
+        if (code === 0 && job?.background && job.lyricsStatus === 'blocked') {
+          reject(new Error(job.lyricsDiagnostic));
+          return;
+        }
         if (code !== 0 || !job?.project) { reject(new Error(job?.failure || 'A separação não foi concluída. Confira a música e tente novamente.')); return; }
         try {
           const manifest = JSON.parse(await fsp.readFile(path.join(job.project, 'manifest.json'), 'utf8'));
@@ -107,6 +112,10 @@ function registerStudioProcess({ ipcMain, dialog, rendererServer, root, userData
             lyrics = JSON.parse(await fsp.readFile(lyricFile, 'utf8'));
             if (lyrics.format !== 'word' || !Array.isArray(lyrics.lines)) throw new Error('A letra preparada é inválida.');
             lyrics = await preferredLyrics(directory, lyrics);
+            if (!lyrics) {
+              job.lyricsStatus = 'plain';
+              job.lyricsDiagnostic = 'alignment-failed';
+            }
           }
           if (job.background && lyrics && mode === 'karaoke' && entries.length === 3) prepared.set(youtubeId ? `youtube:${youtubeId}` : `local:${options.source}`, { directory: job.project, entries, lyrics });
           if (!job.background) rendererServer.setStudioDirectory(job.project, entries.map(item => item.file));

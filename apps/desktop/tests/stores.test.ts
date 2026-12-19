@@ -7,6 +7,43 @@ import type { Track } from '../src/types/track';
 const first: Track = { id: 'yt-first', title: 'Primeira', artist: 'Canal', duration: 180, category: 'YouTube', source: 'youtube', youtubeVideoId: 'M7lc1UVf-VE' };
 const second: Track = { id: 'yt-second', title: 'Segunda', artist: 'Canal', duration: 200, category: 'YouTube', source: 'youtube', youtubeVideoId: 'dQw4w9WgXcQ' };
 beforeEach(() => { useSettingsStore.getState().reset(); usePlayerStore.getState().stop(); usePlayerStore.setState({ sessionTracks: [], sessionIndex: -1 }); useQueueStore.getState().clearQueue(); useLibraryStore.setState({ history: [], playlists: [], youtubeTracks: {}, youtubeRatings: {} }); });
+describe('relógio da reprodução', () => {
+  const local: Track = { id: 'local', source: 'local', title: 'My Sacrifice', artist: 'Creed',
+    filePath: 'original.wav', category: 'Local', duration: 279 };
+  it.each([local, { ...local, mediaUrl: 'file:///original.wav' }, first])(
+    'mantém a posição do motor entre atualizações de $title', track => {
+      const p = usePlayerStore.getState();
+      p.play(track);
+      p.tick();
+      expect(usePlayerStore.getState().currentTime).toBe(0);
+      for (let n = 0; n < 313; n++) {
+        const time = 34 + n / 10;
+        p.syncMedia(time, track.duration);
+        if (n % 10 === 5) p.tick();
+        expect(usePlayerStore.getState().currentTime).toBe(time);
+      }
+      p.syncMedia(track.duration - .2, track.duration);
+      p.tick();
+      expect(usePlayerStore.getState().status).toBe('playing');
+      expect(usePlayerStore.getState().currentTime).toBe(track.duration - .2);
+    });
+  it('preserva intervalo, pausa, busca para trás e reinício de uma faixa preparada', () => {
+    useSettingsStore.setState(s => ({ settings: { ...s.settings, intervalSeconds: 2 } }));
+    const p = usePlayerStore.getState();
+    p.play(local, 'Operador', true);
+    p.tick();
+    expect(usePlayerStore.getState().countdown).toBe(1);
+    p.tick();
+    expect(usePlayerStore.getState().status).toBe('playing');
+    p.syncMedia(46, 279);
+    p.pause(); p.tick();
+    expect(usePlayerStore.getState().currentTime).toBe(46);
+    p.resume(); p.seek(12); p.tick();
+    expect(usePlayerStore.getState().currentTime).toBe(12);
+    p.restart(); p.tick();
+    expect(usePlayerStore.getState().currentTime).toBe(0);
+  });
+});
 describe('fila e reprodução reais', () => {
   it('usa a última nota de cada aparelho com o mesmo peso na média', () => { useSettingsStore.setState(state => ({ settings: { ...state.settings, scoreEnabled: true, scoreMode: 'audience', scoreTrend: false, autoNext: false } })); const player = usePlayerStore.getState(); player.play(first); player.react('phone-a', 10); player.react('phone-a', 70); player.react('phone-b', 80); player.finish(); expect(usePlayerStore.getState().score).toBe(75); expect(Object.keys(usePlayerStore.getState().reactions)).toHaveLength(2); });
   it('preserva pedidos independentes, ordem e nome do participante', () => { const queue = useQueueStore.getState(); queue.addToQueue(first, 'Ana'); queue.addToQueue(first, 'João'); const [a, b] = useQueueStore.getState().queue; queue.moveQueueItem(b.id, -1); expect(useQueueStore.getState().queue.map(item => item.requestedBy)).toEqual(['João', 'Ana']); queue.removeFromQueue(a.id); expect(useQueueStore.getState().queue[0].id).toBe(b.id); });
