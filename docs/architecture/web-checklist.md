@@ -1,13 +1,13 @@
 # DoRéMiFode Web — cronograma prioritário e diário
 
-**W01 concluída · W02 aguarda autorização · 19/12/2026**
+**W02 concluída · W03 aguarda autorização · 19/12/2026**
 
 [Equivalência e critérios](web-parity.md) · [Histórico P pausado](studio-checklist.md) · [Avançar em cópia local](avancar.html) · [Regras](../../AGENTS.md)
 
 ## Retomar pelo celular, pelo PC ou em nova conversa
 
 1. Conferir a branch, o último commit, diferenças locais e este diário na versão mais recente do GitHub. Se o dispositivo não tem cópia de trabalho, registrar essa limitação. Não sobrescrever alterações concorrentes.
-2. Consultar a matriz e o diário antes de agir. A próxima autorização curta é **Autorizo W02**. Para sincronizar a entrega, acrescentar **incluindo commit e push**. No celular basta enviar o pedido na conversa. O HTML local apenas copia uma sugestão, que pode ficar desatualizada.
+2. Consultar a matriz e o diário antes de agir. A próxima autorização curta é **Autorizo W03**. Para sincronizar a entrega, acrescentar **incluindo commit e push**. No celular basta enviar o pedido na conversa. O HTML local apenas copia uma sugestão, que pode ficar desatualizada.
 3. Executar uma etapa autorizada por vez. Registrar adaptações aprovadas aqui, na matriz e nas regras afetadas. Manter resumo, diário e botão alinhados. Se parcial ou bloqueada, conservar o ID. Registrar data, base, alterações, validação, pendências, reversão e próximo passo. Indicar ao responsável o commit publicado ou o que continua local.
 4. Em W49, aplicar os critérios da matriz. Comunicar explicitamente quando a web alcançar a referência Windows. Aguardar nova autorização antes da P05D.3.
 
@@ -26,7 +26,7 @@
 
 - ✅ W00 Planejamento, registro da decisão e continuidade entre dispositivos.
 - ✅ W01 Inventariar telas, funções, permissões e fluxos Windows, inclusive falhas e ferramentas avançadas. Registrar caminhos e evidências na matriz.
-- ⬜ W02 Auditar cada dependência do Electron, processos Python e armazenamento local.
+- ✅ W02 Auditar cada dependência do Electron, processos Python e armazenamento local.
 - ⬜ W03 Completar a matriz Windows × Web e definir testes reproduzíveis por fluxo.
 - ⬜ W04 Provar os pontos críticos com mídia autorizada, incluindo sincronismo, memória, latência, múltiplas telas e desconexão.
 - ⬜ W05 Definir arquitetura e custos a partir das medições e registrar alternativas.
@@ -94,6 +94,13 @@
 - ⬜ W49 Aceite documentado, relatório de equivalência e comunicação ao responsável.
 
 ## Diário de entregas
+
+### 19/12/2026 · W02 · ✅ Dependências Windows
+
+- Base main e5f955e. Conferida a ausência de diferenças de aplicativo desde 445ddf8. Consulta remota, sem acesso ao estado local do PC.
+- [Auditoria por fluxo](web-parity.md#w02) com WIN-01 a WIN-49, 49 funções da ponte em 48 canais, três ambientes Python, serviços, persistência e limites de migração. Preservar o Windows e as funções avançadas no fluxo principal sem tela dedicada.
+- Conferidos os 49 vínculos de interface e processo principal, 200 referências de código da auditoria, cobertura dos IDs, cronograma e pedido W03. Análise estática sem executar Electron, Python, mídia ou serviços externos. As alternativas continuam propostas. Reversão por reversão isolada do commit documental W02 mediante autorização.
+- W03 aguarda autorização para detalhar a matriz, cenários reproduzíveis e evidências por fluxo. Priorizar prontidão real sem Electron, paridade do acervo, permissões e estados de falha. P05D.3 permanece suspensa.
 
 ### 19/12/2026 · W01 · ✅ Inventário Windows
 
