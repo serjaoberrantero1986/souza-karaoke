@@ -1,20 +1,21 @@
-# DoRéMiFode AI Studio — checklist de continuidade
+# DoRéMiFode — cronograma P pausado
 
-Última revisão: 19/12/2026. Este documento é o mapa de trabalho entre sessões e
-ambientes. Antes de iniciar uma etapa, conferir o estado real do Git, os arquivos
-e as instruções de `AGENTS.md`. Atualizar o checklist somente com a autorização
-aplicável e distinguir implementação, validação e pendências. Marcar uma caixa
-somente quando o item tiver sido concluído e sua evidência registrada.
+**19/12/2026 · Prioridade atual: [cronograma web e diário](web-checklist.md).**
+A última entrega Windows foi P05D.2A. P05D.3 permanece pendente até o aceite
+W49 e nova autorização. As referências a próximas etapas no histórico abaixo
+refletem as datas dos registros. O [botão Avançar](avancar.html) acompanha W.
+A decisão atual é integrar todas as funções do AI Studio no aplicativo principal,
+sem seção dedicada. Preservar o histórico, o motor e as bibliotecas existentes.
 
-## Cronograma prioritário de 18/12/2026
+## Cronograma de 18/12/2026 · suspenso em 19/12/2026
 
-✅ P00 Planejamento registrado. **Próxima etapa P05D.3, aguardando autorização.**
+✅ P00 Planejamento registrado. **Retomada futura em P05D.3.**
 As 38 etapas de P01 a P21, incluindo P05A–P05G, P05D.1–P05D.4, P05D.2A, P08A–P08C e P09A–P09C,
 têm prioridade sobre as listas históricas abaixo. Seguir a ordem escrita. Uma etapa por
 autorização, na ordem indicada. Cada entrega inclui testes pertinentes e registro.
 O prazo de cada etapa depende dos testes reais. Reestimar após medir P01.
 ✅ concluída com evidência · 🟡 parcial · ⛔ bloqueada · ⬜ pendente.
-Para preparar a próxima solicitação, abra [Avançar](avancar.html) no navegador local.
+Para a próxima solicitação, consultar o [diário web](web-checklist.md).
 
 ### Ciclo 1 — reduzir espera sem perder músicas
 

@@ -10,7 +10,8 @@ button{background:#92ff22;color:#111;font-weight:bold;cursor:pointer}
 textarea{background:#222;color:white;width:100%;box-sizing:border-box}
 </style>
 <h1>DoRéMiFode</h1>
-<button data-etapa="P05D.3">Avançar</button>
+<div>Web · P05D.3 pausada. Confira a etapa no <a style="color:#92ff22" href="https://github.com/serjaoberrantero1986/souza-karaoke/blob/main/docs/architecture/web-checklist.md">diário no GitHub</a> antes de enviar. O pedido inclui commit e push. Edite a mensagem antes de enviar se preferir manter o trabalho local.</div>
+<button data-etapa="W01">Avançar</button>
 <p role="status">Copie o pedido e envie na conversa para autorizar somente esta etapa.</p>
 <textarea rows="10" readonly aria-label="Pedido de autorização"></textarea>
 <script>
@@ -19,14 +20,14 @@ const field = document.querySelector('textarea')
 const statusLine = document.querySelector('p')
 const id = button.dataset.etapa
 button.textContent = 'Avançar · Copiar pedido ' + id
-field.value = 'Autorizo somente ' + id + ' do cronograma prioritário em docs/architecture/studio-checklist.md. Consulte AGENTS.md e a skill doremifode-project-guardrails. Confira o Git e o diário. Se a etapa divergir, pare e explique. Informe escopo, caminhos, riscos e validação antes de agir. Execute ou retome apenas essa etapa, registre evidências, atualize o checklist e o botão, mostre o resultado e aguarde nova autorização. Sem commit ou push.'
+field.value = 'Autorizo somente ' + id + ' do cronograma prioritário em docs/architecture/web-checklist.md. Consulte AGENTS.md e a skill doremifode-project-guardrails. Confira o Git e o diário. Se a etapa divergir, pare e explique. Informe escopo, caminhos, riscos e validação antes de agir. Execute ou retome apenas essa etapa, registre evidências, atualize o checklist e o botão, mostre o resultado e aguarde nova autorização. Incluo commit e push da etapa autorizada e dos registros de continuidade após validação, sem sobrescrever trabalho concorrente.'
 button.onclick = async () => {
   try {
     await navigator.clipboard.writeText(field.value)
     statusLine.textContent = 'Pedido copiado. Cole e envie na conversa.'
   } catch {
     field.select()
-    statusLine.textContent = 'Texto selecionado. Use Ctrl+C para copiar e cole na conversa.'
+    statusLine.textContent = 'Texto selecionado. Use Copiar ou Ctrl+C e cole na conversa.'
   }
 }
 </script>

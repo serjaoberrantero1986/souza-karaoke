@@ -1,6 +1,12 @@
 # Instruções para agentes — DoRéMiFode
 
-Este repositório contém o aplicativo principal de karaokê **DoRéMiFode**. O futuro **DoRéMiFode AI Studio** é um módulo distinto, ainda sujeito a planejamento e autorização.
+Este repositório contém o aplicativo principal de karaokê **DoRéMiFode**. A prioridade é a versão web com núcleo compartilhado e preservação do Windows. Todas as funções do antigo AI Studio devem integrar o fluxo principal, sem seção dedicada. Preservar o processamento interno, o acervo e as ferramentas avançadas.
+
+## Retomada em qualquer dispositivo
+
+Ler primeiro o [cronograma web e diário](docs/architecture/web-checklist.md) e a [matriz de equivalência](docs/architecture/web-parity.md). Consultar a versão atual da branch de trabalho no GitHub e conferir divergências locais. O [cronograma P](docs/architecture/studio-checklist.md) está pausado na P05D.3 após P05D.2A. Somente após o aceite W49, comunicar o marco e aguardar autorização para retomar P. Android, iOS e TVs ficam para avaliação futura.
+
+O diário define a etapa atual. Ler o contexto no repositório antes de pedir informações ao responsável. Registrar ajustes aprovados, evidências e pendências a cada entrega. Distinguir trabalho local de alterações publicadas. Commit e push exigem autorização para a entrega correspondente.
 
 ## Regras obrigatórias de trabalho
 1. **Nunca alterar** arquivos, código, dependências, banco, configuração, nome, branch, testes, release ou ambiente sem autorização explícita do responsável para o conjunto concreto de mudanças. Pedidos de análise, auditoria, diagnóstico ou planejamento não autorizam implementação.

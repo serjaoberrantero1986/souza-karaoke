@@ -1,0 +1,102 @@
+# DoRéMiFode Web — cronograma prioritário e diário
+
+**W00 concluída · W01 aguarda autorização · 19/12/2026**
+
+[Equivalência e critérios](web-parity.md) · [Histórico P pausado](studio-checklist.md) · [Avançar em cópia local](avancar.html) · [Regras](../../AGENTS.md)
+
+## Retomar pelo celular, pelo PC ou em nova conversa
+
+1. Conferir a branch, o último commit, diferenças locais e este diário na versão mais recente do GitHub. Se o dispositivo não tem cópia de trabalho, registrar essa limitação. Não sobrescrever alterações concorrentes.
+2. Consultar a matriz e o diário antes de agir. A próxima autorização curta é **Autorizo W01**. Para sincronizar a entrega, acrescentar **incluindo commit e push**. No celular basta enviar o pedido na conversa. O HTML local apenas copia uma sugestão, que pode ficar desatualizada.
+3. Executar uma etapa autorizada por vez. Registrar adaptações aprovadas aqui, na matriz e nas regras afetadas. Manter resumo, diário e botão alinhados. Se parcial ou bloqueada, conservar o ID. Registrar data, base, alterações, validação, pendências, reversão e próximo passo. Indicar ao responsável o commit publicado ou o que continua local.
+4. Em W49, aplicar os critérios da matriz. Comunicar explicitamente quando a web alcançar a referência Windows. Aguardar nova autorização antes da P05D.3.
+
+## Decisões do responsável
+
+- Prioridade da web online. Referência funcional e visual do Windows 0.4.1 após P05D.2A em [445ddf8](https://github.com/serjaoberrantero1986/souza-karaoke/tree/445ddf8b8a55b3796cd839f2ceeca4a7486987d1). Preservar Windows e sua operação local. Reaproveitar seletivamente a demonstração demo/web-vercel, sem tratá-la como base atual.
+- Sem seção dedicada ao AI Studio. Todas as funções, inclusive avançadas, devem ter destino no fluxo principal. Preservar o motor e a compatibilidade com projetos existentes. A matriz descreve os destinos propostos. O Windows ainda possui a tela antiga.
+- Manter P05D.3 a P21 suspensas. Não antecipar recursos futuros para declarar paridade. Android, iOS e TVs como aplicativos próprios ficam para avaliação posterior.
+- Preferir núcleo compartilhado e integrações por plataforma. Serviços, fornecedores, custos e hospedagem ainda dependem de validação. Não há autorização de implantação em W00. Segurança e regressão Windows devem ser verificadas durante todo o trabalho.
+
+## Etapas
+
+✅ concluída com evidência · 🟡 parcial · ⛔ bloqueada · ⬜ pendente
+
+### Ciclo W1 — Auditoria e preparação
+
+- ✅ W00 Planejamento, registro da decisão e continuidade entre dispositivos.
+- ⬜ W01 Inventariar telas, funções, permissões e fluxos Windows, inclusive falhas e ferramentas avançadas. Registrar caminhos e evidências na matriz.
+- ⬜ W02 Auditar cada dependência do Electron, processos Python e armazenamento local.
+- ⬜ W03 Completar a matriz Windows × Web e definir testes reproduzíveis por fluxo.
+- ⬜ W04 Provar os pontos críticos com mídia autorizada, incluindo sincronismo, memória, latência, múltiplas telas e desconexão.
+- ⬜ W05 Definir arquitetura e custos a partir das medições e registrar alternativas.
+
+### Ciclo W2 — Fundação multiplataforma
+
+- ⬜ W06 Organizar monorepositório de forma incremental.
+- ⬜ W07 Extrair regras compartilhadas.
+- ⬜ W08 Compartilhar componentes e identidade visual.
+- ⬜ W09 Isolar integrações nativas por plataforma.
+- ⬜ W10 Montar aplicação web funcional e prever prévia privada para revisão pelo celular.
+- ⬜ W11 Adaptar layout para toque e diferentes resoluções e instalar como PWA.
+
+### Ciclo W3 — Serviços e persistência
+
+- ⬜ W12 Definir API, contratos e tratamento de erros.
+- ⬜ W13 Persistência PostgreSQL e migrações reversíveis.
+- ⬜ W14 Contas, autenticação, permissões e recuperação.
+- ⬜ W15 Armazenamento privado de arquivos e isolamento por usuário.
+- ⬜ W16 Biblioteca, importação compatível com Windows e seleção de pastas sem mover originais.
+- ⬜ W17 Backup, restauração e integração Google Drive.
+
+### Ciclo W4 — Player e experiência musical
+
+- ⬜ W18 Reprodução local e online de conteúdo autorizado.
+- ⬜ W19 Fila, playlists, histórico e estatísticas.
+- ⬜ W20 Integração oficial com YouTube dentro das permissões do provedor.
+- ⬜ W21 Player multifaixas e revisão da mixagem no player.
+- ⬜ W22 Controle de volumes, tom e velocidade para fontes compatíveis.
+- ⬜ W23 Letras, palavras e sílabas.
+- ⬜ W24 Relógio de reprodução equivalente a P05D.2A.
+- ⬜ W25 Música ambiente.
+
+### Ciclo W5 — Processamento de áudio e letras no fluxo principal
+
+- ⬜ W26 Serviço de processamento independente da interface.
+- ⬜ W27 Fila de trabalhos, limites de recursos e acompanhamento.
+- ⬜ W28 Integrar preparação automática e manual de mídia autorizada, inclusive modos avançados.
+- ⬜ W29 Equivalência da busca, validação e sincronização das letras.
+- ⬜ W30 Reutilização de projetos preparados e integridade do acervo.
+- ⬜ W31 Cancelamento, erros, nova tentativa e recuperação.
+- ⬜ W32 Comparar resultados Windows × Web e verificar acesso a todas as funções sem seção dedicada.
+
+### Ciclo W6 — Participação e apresentações
+
+- ⬜ W33 Sessões isoladas e comunicação em tempo real.
+- ⬜ W34 QR e pedidos pelo celular.
+- ⬜ W35 Operador remoto e permissões.
+- ⬜ W36 Pontuação, votação e reações existentes.
+- ⬜ W37 Microfones e análise vocal.
+- ⬜ W38 Câmeras, fotos e galeria.
+- ⬜ W39 Segundo monitor e tela externa com alternativa de pareamento.
+- ⬜ W40 Configurações, atalhos, personalização e diagnóstico integrado.
+
+### Ciclo W7 — Infraestrutura e validação final
+
+- ⬜ W41 Validar implantação de homologação e reversão.
+- ⬜ W42 Operação offline e reconexão.
+- ⬜ W43 Auditar segurança, privacidade e isolamento entre sessões.
+- ⬜ W44 Medir desempenho, memória, rede e custo de processamento.
+- ⬜ W45 Compatibilidade por navegador e dispositivo.
+- ⬜ W46 Comparação visual Windows × Web.
+- ⬜ W47 Regressão funcional completa nas duas plataformas.
+- ⬜ W48 Apresentação real de ponta a ponta com operador, convidados e tela externa.
+- ⬜ W49 Aceite documentado, relatório de equivalência e comunicação ao responsável.
+
+## Diário de entregas
+
+### 19/12/2026 · W00 · ✅ Planejamento
+
+- Base main 445ddf8. Registrados 50 itens, pausa P, matriz inicial, integração de funções, instruções de retomada e botão W01. Escopo exclusivamente documental.
+- Verificação documental de sequência, referências, destino do botão e preservação das etapas P. Sem execução do aplicativo, testes de mídia ou validação de paridade. Reversão por reversão isolada do commit W00, após autorização.
+- Próximo pedido possível: **Autorizo W01, incluindo commit e push do inventário e dos registros de continuidade.** W01 deve detalhar a referência Windows e as evidências disponíveis. Nenhuma implementação está autorizada por este registro.
