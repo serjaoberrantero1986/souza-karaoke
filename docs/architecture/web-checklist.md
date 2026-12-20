@@ -1,13 +1,13 @@
 # DoRéMiFode Web — cronograma prioritário e diário
 
-**W02 concluída · W03 aguarda autorização · 19/12/2026**
+**W03 concluída · W04 aguarda autorização · 20/12/2026**
 
-[Equivalência e critérios](web-parity.md) · [Histórico P pausado](studio-checklist.md) · [Avançar em cópia local](avancar.html) · [Regras](../../AGENTS.md)
+[Equivalência e critérios](web-parity.md) · [Roteiros W03](web-tests.md) · [Histórico P pausado](studio-checklist.md) · [Avançar em cópia local](avancar.html) · [Regras](../../AGENTS.md)
 
 ## Retomar pelo celular, pelo PC ou em nova conversa
 
 1. Conferir a branch, o último commit, diferenças locais e este diário na versão mais recente do GitHub. Se o dispositivo não tem cópia de trabalho, registrar essa limitação. Não sobrescrever alterações concorrentes.
-2. Consultar a matriz e o diário antes de agir. A próxima autorização curta é **Autorizo W03**. Para sincronizar a entrega, acrescentar **incluindo commit e push**. No celular basta enviar o pedido na conversa. O HTML local apenas copia uma sugestão, que pode ficar desatualizada.
+2. Consultar a matriz e o diário antes de agir. A próxima autorização curta é **Autorizo W04**. Para sincronizar a entrega, acrescentar **incluindo commit e push**. No celular basta enviar o pedido na conversa. O HTML local apenas copia uma sugestão, que pode ficar desatualizada.
 3. Executar uma etapa autorizada por vez. Registrar adaptações aprovadas aqui, na matriz e nas regras afetadas. Manter resumo, diário e botão alinhados. Se parcial ou bloqueada, conservar o ID. Registrar data, base, alterações, validação, pendências, reversão e próximo passo. Indicar ao responsável o commit publicado ou o que continua local.
 4. Em W49, aplicar os critérios da matriz. Comunicar explicitamente quando a web alcançar a referência Windows. Aguardar nova autorização antes da P05D.3.
 
@@ -27,7 +27,7 @@
 - ✅ W00 Planejamento, registro da decisão e continuidade entre dispositivos.
 - ✅ W01 Inventariar telas, funções, permissões e fluxos Windows, inclusive falhas e ferramentas avançadas. Registrar caminhos e evidências na matriz.
 - ✅ W02 Auditar cada dependência do Electron, processos Python e armazenamento local.
-- ⬜ W03 Completar a matriz Windows × Web e definir testes reproduzíveis por fluxo.
+- ✅ W03 Completar a matriz Windows × Web e definir testes reproduzíveis por fluxo.
 - ⬜ W04 Provar os pontos críticos com mídia autorizada, incluindo sincronismo, memória, latência, múltiplas telas e desconexão.
 - ⬜ W05 Definir arquitetura e custos a partir das medições e registrar alternativas.
 
@@ -94,6 +94,12 @@
 - ⬜ W49 Aceite documentado, relatório de equivalência e comunicação ao responsável.
 
 ## Diário de entregas
+
+### 20/12/2026 · W03 · ✅ Matriz e roteiros definidos
+
+- Base main bd16cf2. Referência Windows 445ddf8 sem alteração funcional. Consulta remota, sem acesso ao PC. [49 roteiros por ID](web-tests.md), condições de entrada, variantes, resultados esperados, evidências e registro por plataforma.
+- Validação documental de correspondência entre inventário, índice e roteiros, âncoras, cronograma e pedido W04. Nenhum ensaio de paridade executado. Todos os resultados Windows e web permanecem pendentes. Reversão isolada do commit documental W03 mediante autorização.
+- W04 aguarda autorização para provas de conceito isoladas de prontidão, sincronismo, memória, latência, tela externa e reconexão. Apresentar escopo e condições reais antes de executar. Distinguir simulações de medições em dispositivos. P05D.3 permanece suspensa.
 
 ### 19/12/2026 · W02 · ✅ Dependências Windows
 
