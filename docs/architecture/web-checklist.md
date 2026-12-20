@@ -1,13 +1,13 @@
 # DoRéMiFode Web — cronograma prioritário e diário
 
-**W03 concluída · W04 aguarda autorização · 20/12/2026**
+**W04 parcial · retomar W04 em ambiente real · 20/12/2026**
 
 [Equivalência e critérios](web-parity.md) · [Roteiros W03](web-tests.md) · [Histórico P pausado](studio-checklist.md) · [Avançar em cópia local](avancar.html) · [Regras](../../AGENTS.md)
 
 ## Retomar pelo celular, pelo PC ou em nova conversa
 
 1. Conferir a branch, o último commit, diferenças locais e este diário na versão mais recente do GitHub. Se o dispositivo não tem cópia de trabalho, registrar essa limitação. Não sobrescrever alterações concorrentes.
-2. Consultar a matriz e o diário antes de agir. A próxima autorização curta é **Autorizo W04**. Para sincronizar a entrega, acrescentar **incluindo commit e push**. No celular basta enviar o pedido na conversa. O HTML local apenas copia uma sugestão, que pode ficar desatualizada.
+2. Consultar a matriz e o diário antes de agir. A próxima autorização curta é **Autorizo retomar somente W04**. Para sincronizar a entrega, acrescentar **incluindo commit e push**. No celular basta enviar o pedido na conversa. O HTML local apenas copia uma sugestão, que pode ficar desatualizada.
 3. Executar uma etapa autorizada por vez. Registrar adaptações aprovadas aqui, na matriz e nas regras afetadas. Manter resumo, diário e botão alinhados. Se parcial ou bloqueada, conservar o ID. Registrar data, base, alterações, validação, pendências, reversão e próximo passo. Indicar ao responsável o commit publicado ou o que continua local.
 4. Em W49, aplicar os critérios da matriz. Comunicar explicitamente quando a web alcançar a referência Windows. Aguardar nova autorização antes da P05D.3.
 
@@ -28,7 +28,7 @@
 - ✅ W01 Inventariar telas, funções, permissões e fluxos Windows, inclusive falhas e ferramentas avançadas. Registrar caminhos e evidências na matriz.
 - ✅ W02 Auditar cada dependência do Electron, processos Python e armazenamento local.
 - ✅ W03 Completar a matriz Windows × Web e definir testes reproduzíveis por fluxo.
-- ⬜ W04 Provar os pontos críticos com mídia autorizada, incluindo sincronismo, memória, latência, múltiplas telas e desconexão.
+- 🟡 W04 Provar os pontos críticos com mídia autorizada, incluindo sincronismo, memória, latência, múltiplas telas e desconexão.
 - ⬜ W05 Definir arquitetura e custos a partir das medições e registrar alternativas.
 
 ### Ciclo W2 — Fundação multiplataforma
@@ -94,6 +94,12 @@
 - ⬜ W49 Aceite documentado, relatório de equivalência e comunicação ao responsável.
 
 ## Diário de entregas
+
+### 20/12/2026 · W04 · 🟡 Provas locais e simulações
+
+- Base remota 2dae130. [Método, medições, reprodução e pendências](w04.md). Protótipos em tools/w04, sem alterar fontes do aplicativo, dependências, configuração de implantação ou contratar serviços. Reversão isolada do commit de laboratório mediante autorização.
+- Prontidão sem a ponte reproduzida. Três coletas SDL silenciosas de 370 amostras cada, análise de estado e letra sintética. Transporte entre processos locais com dez comandos e retomada do controle após 10 s. O atraso do leitor inclui espera artificial. Sem validação audiovisual ou de rede física.
+- Sem acesso ao PC ou mídia A. Abertura de monitor virtual indisponível. Retomar W04 com navegador, Windows, material autorizado, segundo monitor, celular e conexão reais. Manter W03 sem aceite de execução. Não iniciar W05 ou P05D.3. Sem deploy manual. O push pode acionar a integração automática preexistente.
 
 ### 20/12/2026 · W03 · ✅ Matriz e roteiros definidos
 

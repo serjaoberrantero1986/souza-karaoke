@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DoRéMiFode · W04</title>
+<style>
+body{background:#080808;color:#fafafa;font:18px Arial;margin:0;min-height:100svh;display:grid;place-items:center}
+main{max-width:42rem;padding:1rem;text-align:center}
+output{display:block;font-size:clamp(2rem,7vw,5rem);font-weight:bold;margin:1rem auto;color:#ff9800}
+button,a{font:inherit;color:inherit;display:inline-block;margin:.3rem;padding:.8rem;border:1px solid #777;border-radius:.6rem;background:#222}
+button:disabled{opacity:.45}[hidden]{display:none}small{color:#ccc}
+</style>
+<main>
+<small id="role"></small>
+<output id="phase">Conectando…</output>
+<div id="rev"></div>
+<p id="clock"></p>
+<section hidden id="controls">
+<button id="toggle" disabled>Pausar</button>
+<button id="cut">Desconectar por 10 s</button>
+<a href="/" target="_blank" rel="noopener noreferrer">Abrir tela externa</a>
+<p id="queue"></p>
+<details><summary>Teste separado de Web Audio</summary>
+<p>Três rodadas de 60 s em silêncio. Mantenha a aba visível. O relógio da sessão acima é independente.</p>
+<button id="audio">Medir relógio e três buffers</button>
+<div id="audioResult" role="status"></div>
+</details>
+</section>
+<p role="status" id="status"></p>
+<small>Laboratório W04 · relógio simulado · sem áudio</small>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+const key=location.hash.slice(1);
+let current, stamp, offline=false, pending=false, controller, generation=0;
+function show(s){
+  if(current && s.rev<current.rev)return;
+  current=s;stamp=performance.now();
+  el('role').textContent=s.role==='operator'?'Operador':'Tela do público';
+  el('phase').textContent=s.paused?'Pausa':'Em andamento';
+  el('rev').textContent='Comando '+s.rev;
+  el('controls').hidden=s.role!=='operator';
+  el('toggle').textContent=s.paused?'Retomar':'Pausar';
+  el('queue').textContent=s.queue?'Fila · '+s.queue.join(' → '):'';
+  el('status').textContent='';
+  el('toggle').disabled=pending||offline;
+}
+async function call(url,method,signal){
+  const result=await fetch(url,{method,signal,headers:key?{'x-lab':key}:{}});
+  if(!result.ok)throw Error('HTTP '+result.status);
+  return result.json();
+}
+async function poll(epoch){
+  while(!offline&&epoch===generation){
+    controller=new AbortController();
+    try{
+      const s=await call('/state?after='+(current?.rev??-1),'GET',controller.signal);
+      if(!offline&&epoch===generation)show(s);
+    }catch{
+      if(epoch!==generation)return;
+      el('status').textContent='Sem conexão. Tentando novamente…';
+      el('toggle').disabled=true;
+      await new Promise(r=>setTimeout(r,1000));
+    }
+  }
+}
+el('toggle').onclick=async()=>{
+  pending=true;el('toggle').disabled=true;el('cut').disabled=true;
+  try{show(await call('/toggle','POST'))}
+  catch{el('status').textContent='Comando sem confirmação. Confira a tela.'}
+  finally{pending=false;el('cut').disabled=false}
+};
+el('cut').onclick=()=>{
+  offline=true;generation++;controller.abort();
+  el('toggle').disabled=el('cut').disabled=true;
+  el('status').textContent='Controle desconectado por 10 s';
+  setTimeout(()=>{offline=false;el('cut').disabled=false;current=null;poll(generation)},10000);
+};
+function draw(){
+  if(current&&!offline)el('clock').textContent=((current.position+(current.paused?0:performance.now()-stamp))/1000).toFixed(2)+' s';
+  requestAnimationFrame(draw);
+}
+draw();poll(0);
+async function runAudio(){
+  const ctx=new AudioContext({sampleRate:48000});
+  try {
+    await ctx.resume();
+    const duration=60, sources=[];
+    for(let i=0;i<3;i++){
+      const source=ctx.createBufferSource();
+      source.buffer=ctx.createBuffer(2,ctx.sampleRate*duration,ctx.sampleRate);
+      for(let c=0;c<2;c++)source.buffer.getChannelData(c).fill(0);
+      source.connect(ctx.destination);
+      sources.push(source);
+    }
+    const start=ctx.currentTime+.2;
+    const ended=sources.map(node=>new Promise(resolve=>node.onended=()=>resolve(ctx.currentTime)));
+    sources.forEach(node=>node.start(start));
+    const marks=[];
+    return await new Promise((resolve,reject)=>{
+      const sample=setInterval(()=>{
+        const t=ctx.currentTime-start, index=Math.floor(t);
+        if(index>=0 && index<duration && !marks.some(m=>m.index===index)){
+          marks.push({index,lag:Math.round((t-index)*1000)});
+          el('audioResult').textContent='Marca '+index+' de 59';
+        }
+      },100);
+      const timeout=setTimeout(()=>finish(null),75000);
+      const hide=()=>{if(document.hidden)finish(null)};
+      function finish(times){
+        clearInterval(sample);clearTimeout(timeout);
+        document.removeEventListener('visibilitychange',hide);
+        if(!times)return reject(Error('Tempo excedido ou aba oculta'));
+        const delays=marks.map(m=>m.lag).sort((a,b)=>a-b);
+        if(delays.length!==60)return reject(Error('Marcas observadas: '+delays.length+' de 60'));
+        resolve({median:(delays[29]+delays[30])/2,max:delays.at(-1),
+          difference:marks.at(-1).lag-marks[0].lag,finished:times.length});
+      }
+      document.addEventListener('visibilitychange',hide);
+      Promise.all(ended).then(finish);
+    });
+  }finally{await ctx.close()}
+}
+el('audio').onclick=async()=>{
+  el('audio').disabled=true;
+  const runs=[];
+  try{
+    for(let i=1;i<=3;i++){
+      const r=await runAudio();
+      runs.push('Rodada '+i+' · mediana '+r.median+' ms · máximo '+r.max+' ms · variação '+r.difference+' ms · '+r.finished+' fontes encerradas');
+    }
+  }catch(error){runs.push(error.message)}
+  finally{el('audioResult').textContent=runs.join(' / ');el('audio').disabled=false}
+};
+</script>
+</html>
