@@ -6,6 +6,12 @@ Referência congelada para comparação: Windows 0.4.1, main 445ddf8, P05D.2A. *
 
 ## Evidências parciais W04 · 20/12/2026
 
+Em 21/12/2026 a W04 foi pausada a pedido do responsável. [Medições físicas pendentes](w04.md#pendências-antes-da-w05) por falta de câmera adicional e segunda tela. A escuta aprovada no protótipo não encerra a equivalência web.
+
+WIN-25 a 27 · 21/12 · [Escuta no Electron](w04.md#escuta-no-electron) com controle de administrador pelo Wi-Fi. Operador confirmou som e letra sem atraso perceptível. Faltam medição física ponta a ponta e escuta web integrada.
+
+WIN-25 a 27 · 21/12 · [Comandos concorrentes](w04.md#comandos-concorrentes-durante-a-limpeza). Estado final correto em 18 sequências por ambiente com origens simuladas. Medição digital em trechos pré-carregados, sem validação de rede, escuta ou integração no produto.
+
 WIN-25 a 27 · 21/12 · [Reutilização com músicas reais](w04.md#reutilização-com-músicas-reais). Protótipo Electron silenciado com LyricsView e transporte próprio. Permanecem abertas a comparação no navegador, a escuta e a latência com comandos concorrentes.
 
 WIN-25 a 27 · 21/12 · [Reutilização no Electron](w04.md#reutilização-no-electron). Um contexto e um processador com drenagem passaram no ensaio sintético de transições. Faltam músicas reais, comandos rápidos e comparação no navegador.

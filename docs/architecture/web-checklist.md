@@ -1,6 +1,6 @@
 # DoRéMiFode Web — cronograma prioritário e diário
 
-**W04 parcial · avaliar comandos durante a drenagem e concluir medições físicas · 21/12/2026**
+**W04 parcial e pausada · aguardando equipamentos para medições físicas · 21/12/2026**
 
 [Equivalência e critérios](web-parity.md) · [Roteiros W03](web-tests.md) · [Histórico P pausado](studio-checklist.md) · [Avançar em cópia local](avancar.html) · [Regras](../../AGENTS.md)
 
@@ -94,6 +94,20 @@
 - ⬜ W49 Aceite documentado, relatório de equivalência e comunicação ao responsável.
 
 ## Diário de entregas
+
+### 21/12/2026 · W04 · 🟡 Pausa solicitada pelo responsável
+
+Base a9b4cb6. Concluídos os ensaios de comandos simulados e a escuta com o celular. O operador aprovou os dois trechos. A resposta física completa ainda não foi medida. O player principal foi preservado.
+
+Ao retomar, conferir a main, ler as [pendências da W04](w04.md#pendências-antes-da-w05) e confirmar disponibilidade de câmera adicional e segunda tela. Manter o botão em W04 e aguardar nova autorização. W05 e P05D.3 permanecem suspensas.
+
+### 21/12/2026 · W04 · ✅ Escuta com celular
+
+Base a9b4cb6. [Escuta no Electron](w04.md#escuta-no-electron) aprovada pelo operador para os dois trechos. Oito comandos remotos. Medidor de trocas corrigido após a sessão, seis verificações isoladas. Próxima proposta — medir dez comandos com vídeo em relógio comum. Segunda tela pendente. Reversão pela retirada do modo listen de tools/w04, sem alterar o aplicativo.
+
+### 21/12/2026 · W04 · ✅ Comandos concorrentes simulados
+
+Base a9b4cb6. [Electron e Edge](w04.md#comandos-concorrentes-durante-a-limpeza), 120 comandos em 36 sequências corretas. Primeiro sinal após 427–462 ms desde a primeira ação. Próxima proposta — escuta e resposta física pelo celular. Segunda tela pendente. Modo opcional em tools/w04, sem mudança no player.
 
 ### 21/12/2026 · W04 · ✅ Ensaio isolado de reutilização com faixas reais
 

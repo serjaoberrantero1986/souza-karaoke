@@ -56,6 +56,7 @@ const token = '/' + randomUUID();
 const args = process.argv.slice(2);
 const physical = process.argv[6] === '--phone';
 const music=!physical && process.env.W04_PROBE==='music';
+const commands=!physical && process.env.W04_PROBE==='commands';
 if(physical) args.pop();
 const contexts=args.length===1 && args[0]==='--contexts' && !physical;
 if(!contexts)assert.equal(args.length,4);
@@ -81,8 +82,12 @@ const temp = mkdtempSync(join(tmpdir(),'w04-'));
 const outDir=join(temp,'dist');
 await build({root,configFile:false,esbuild:{jsx:'automatic'},logLevel:'error',
   build:{outDir,rollupOptions:{input:join(root,'w04-entry.js'),output:{entryFileNames:'w04-entry.js'}}},
-  plugins:[{name:'entry',enforce:'pre',resolveId(id){if(id.endsWith('w04-entry.js'))return join(root,'w04-entry.js').replaceAll('\\','/')},
-    load(id){if(id.endsWith('w04-entry.js'))return readFileSync(new URL(contexts?'./contexts.js':physical?'./phone.js':music?'./music.js':'./trial.js',import.meta.url),'utf8')}}]});
+  plugins:[{name:'entry',enforce:'pre',resolveId(id){
+    if(id==='./listen.js')return join(root,'w04-listen.js').replaceAll('\\','/');
+    if(id.endsWith('w04-entry.js'))return join(root,'w04-entry.js').replaceAll('\\','/')},
+    load(id){
+      if(id.endsWith('w04-listen.js'))return readFileSync(new URL('./listen.js',import.meta.url),'utf8');
+      if(id.endsWith('w04-entry.js'))return readFileSync(new URL(contexts?'./contexts.js':physical?'./phone.js':commands?'./commands.js':music?'./music.js':'./trial.js',import.meta.url),'utf8')}}]});
 const server = await preview({root,configFile:false,build:{outDir},logLevel:'error',
   preview:{host:'127.0.0.1',port:0,strictPort:false,cors:false},
   plugins:[{name:'w04',configurePreviewServer(s){
@@ -123,6 +128,10 @@ try {
       page.on('console',m=>{if(m.type()==='error')console.error(m.text().slice(0,180))});
       if(name==='Edge')await page.goto(url);
       await page.waitForFunction(()=>!!window.trial,null,{timeout:15000});
+      if(commands && !contexts){
+        console.log(name,JSON.stringify(await page.evaluate(p=>window.trial(p),projects)));
+        continue;
+      }
       if(music && process.env.W04_SCAN==='1'){
         console.log(await page.evaluate(project=>window.trial({project,i:17,scan:true}),projects[1]));
         continue;
@@ -159,16 +168,19 @@ try {
         continue;
       }
       if(physical){
+        const listen=process.env.W04_PROBE==='listen';
+        if(listen)page.on('console',m=>{if(m.text().startsWith('W04 ms '))console.log(m.text())});
         let previous, device, count=0;
-        const links=await app.evaluate(async ({app})=>{
+        const network=listen?process.env.W04_NETWORK||'wifi':'wifi';
+        const links=network==='local'?[]:await app.evaluate(async ({app},network)=>{
           const {startRemoteServer}=app.remoteW04;
           app.w04=await startRemoteServer(async request=>{
             if(!['state','theme','pause','resume'].includes(request.action))throw Error('Use apenas pausa e retomada.');
             return global.win.webContents.executeJavaScript('window.receiveW04('+JSON.stringify(request)+')');
           });
-          return app.w04.info.links.filter(link=>/wi-?fi|wireless|wlan/i.test(link.name)).slice(0,1);
-        });
-        assert.equal(links.length,1);
+          return app.w04.info.links.filter(link=>network==='ethernet'?link.name==='Ethernet':/wi-?fi|wireless|wlan/i.test(link.name)).slice(0,1);
+        },network);
+        assert.equal(links.length,network==='local'?0:1);
         await page.exposeFunction('receiveW04',async request=>{
           if(!['state','theme','pause','resume'].includes(request.action))throw Error('Use apenas pausa e retomada.');
           const now=performance.now();
@@ -185,7 +197,7 @@ try {
           return result;
         });
         try{
-          await page.evaluate(data=>window.trial(data),{project:projects[0],links});
+          await page.evaluate(data=>window.trial(data),{project:projects[0],links,listen:listen?projects:null});
           await page.waitForFunction(()=>window.ready,null,{timeout:60000});
           console.log('Pronto',links.length);
           await page.waitForEvent('close',{timeout:900000}).catch(()=>{});

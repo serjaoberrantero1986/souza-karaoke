@@ -2,12 +2,13 @@ import React from 'react';
 import {createRoot} from 'react-dom/client';
 import {MemoryRouter} from 'react-router-dom';
 import {PreparedPlayer} from '/src/components/PreparedPlayer.tsx';
+import {Listening} from './listen.js';
 import {RemoteBridge} from '/src/components/RemoteBridge.tsx';
 import {usePlayerStore as store} from '/src/stores/playerStore.ts';
 import {useSettingsStore} from '/src/stores/settingsStore.ts';
 import {useQueueStore} from '/src/stores/queueStore.ts';
 
-window.trial=({project,links})=>{
+window.trial=({project,links,listen})=>{
   document.title='DoRéMiFode · W04';
   document.body.style='background:#10131b;color:white;text-align:center;font:20px Segoe UI';
   const title=document.createElement('h2');
@@ -33,13 +34,13 @@ window.trial=({project,links})=>{
   useSettingsStore.setState(s=>({settings:{...s.settings,operatorEnabled:true,operatorPin:'',scoreEnabled:false,autoNext:false}}));
   const p=store.getState();
   const a={id:'A',source:'local',duration:279,title:'My Sacrifice',artist:'Creed',category:'Local'};
-  useQueueStore.getState().addToQueue({...a,id:'B',title:'Evidências'},'Convidado');
+  if(!listen)useQueueStore.getState().addToQueue({...a,id:'B',title:'Evidências'},'Convidado');
   p.play(a);p.pause();p.setVolume(20);p.seek(32);
   window.position=()=>({time:store.getState().currentTime,status:store.getState().status,
     queue:useQueueStore.getState().queue.map(x=>x.id)});
   const h=React.createElement;
   createRoot(document.querySelector('#app')).render(h(MemoryRouter,null,h(RemoteBridge),
-    h(PreparedPlayer,{sourceKey:'A',onFallback:()=>{}})));
+    listen?h(Listening,{projects:listen,track:a}):h(PreparedPlayer,{sourceKey:'A',onFallback:()=>{}})));
   const style=document.createElement('style');
   style.textContent='.prepared-lyrics-current{font-size:34px;font-weight:bold}.prepared-lyrics-next{opacity:.6;margin:14px}.prepared-mix{margin:20px}';
   document.head.append(style);
@@ -53,11 +54,12 @@ window.trial=({project,links})=>{
       }
       const note=document.createElement('p');
       note.textContent='Administrador · Leia o QR pelo celular e toque em Continuar. Feche esta janela para encerrar.';
+      if(!links.length)note.textContent='Toque em Continuar. Feche esta janela para encerrar.';
       document.body.append(note);
       window.ready=true;
     }
     const {time,status}=window.position();
-    title.textContent='My Sacrifice · '+(status==='playing'?'Tocando':'Pausada')+' · '+time.toFixed(1)+' s';
+    title.textContent=store.getState().currentTrack.title+' · '+(status==='playing'?'Tocando':'Pausada')+' · '+time.toFixed(1)+' s';
   },100);
   window.onpagehide=()=>clearInterval(timer);
 };
