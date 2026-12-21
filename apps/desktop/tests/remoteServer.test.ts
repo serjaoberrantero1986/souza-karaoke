@@ -3,6 +3,29 @@ import type { Server } from 'node:http';
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 const require = createRequire(import.meta.url);
 const { startRemoteServer } = require('../electron/remote-server.cjs');
+it('atualiza endereços e mantém as credenciais da sessão após uma queda', async () => {
+  const os = require('node:os');
+  const networks = vi.spyOn(os, 'networkInterfaces');
+  const ethernet = { Ethernet: [{ family: 'IPv4', address: '192.0.2.2', internal: false }] };
+  networks.mockReturnValue({ ...ethernet, 'Wi-Fi': [{ family: 'IPv4', address: '192.0.2.1', internal: false }] });
+  try {
+    const session = await startRemoteServer(dispatch, 0);
+    try {
+      const [wifi, cable] = session.info.links;
+      expect(wifi.name).toBe('Wi-Fi');
+      networks.mockReturnValue(ethernet);
+      expect((await session.refresh()).links).toEqual([cable]);
+      networks.mockReturnValue({});
+      expect((await session.refresh()).links).toEqual([]);
+      networks.mockReturnValue(ethernet);
+      expect((await session.refresh()).links).toEqual([cable]);
+    } finally {
+      session.server.close();
+    }
+  } finally {
+    networks.mockRestore();
+  }
+});
 let server: Server; let origin: string; let participant: string; let operator: string;
 const dispatch = vi.fn(async (data: { role: string }) => ({ role: data.role }));
 beforeAll(async () => {

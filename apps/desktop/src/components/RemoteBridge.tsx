@@ -18,6 +18,41 @@ import { useThemeStore } from '../stores/themeStore';
 import { singerLevels } from '../lib/singerRating';
 
 export function RemoteBridge() {
+  const info = useRemoteStore(state => state.info);
+  useEffect(() => {
+    const desktop = window.desktop;
+    if (!desktop?.remoteRefresh || !info) return;
+    let stopped = false;
+    let timer: ReturnType<typeof setTimeout>;
+    let warned = false;
+    const known = info.links.map(({ host, name }) => ({ host, name }));
+    async function refresh() {
+      try {
+        const updated = await desktop!.remoteRefresh(known);
+        const state = useRemoteStore.getState();
+        if (stopped || state.info !== info || !updated) return;
+        const previous = info?.links[state.selected]?.host;
+        state.setInfo(updated);
+        const current = updated.links[useRemoteStore.getState().selected];
+        if (previous !== current?.host) {
+          useUiStore.getState().notifyEvent(
+            current ? 'QR do celular atualizado.' : 'Controle pelo celular sem rede.',
+            current ? `Conexão por ${current.name}. Leia o novo QR se o celular perder o acesso.`
+              : 'Conecte o computador à rede local para exibir o QR novamente.'
+          );
+        }
+      } catch {
+        if (!stopped && !warned) {
+          warned = true;
+          useUiStore.getState().notifyEvent('Falha ao consultar a rede.', 'O aplicativo tentará atualizar os endereços novamente.');
+        }
+      } finally {
+        if (!stopped) timer = setTimeout(refresh, 3000);
+      }
+    }
+    timer = setTimeout(refresh, 3000);
+    return () => { stopped = true; clearTimeout(timer); };
+  }, [info]);
   const navigate = useNavigate(); const permanentQr = useSettingsStore(state => state.settings.permanentQr); const savedCatalog = useRef(new Map<string, Track>()); const lastRequest = useRef(new Map<string, number>()); const themeRevision = useRef({ theme: useThemeStore.getState().theme, version: 1 });
   useEffect(() => {
     const catalog = savedCatalog.current;

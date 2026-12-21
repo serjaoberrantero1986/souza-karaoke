@@ -188,6 +188,15 @@ app.whenReady().then(async () => {
     else { remoteTokens = undefined; await fs.rm(remoteTokenFile, { force: true }); }
     return openRemote(event);
   });
+  ipcMain.handle('remote:refresh', async (_event, known) => {
+    const session = remoteSession;
+    if (!session) return null;
+    const info = await session.refresh();
+    if (session !== remoteSession) return null;
+    const unchanged = info.links.length === known.length &&
+      info.links.every(({ host, name }, index) => known[index]?.host === host && known[index]?.name === name);
+    return unchanged ? null : info;
+  });
   ipcMain.handle('remote:stop', () => closeRemote());
   ipcMain.on('remote:reply', (event, { id, result, error }) => {
     const job = pending.get(id); if (!job || job.sender !== event.sender.id) return;

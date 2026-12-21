@@ -5,13 +5,17 @@ const path = require('node:path');
 const { randomBytes } = require('node:crypto');
 const QRCode = require('qrcode');
 
-async function startRemoteServer(dispatch, port = 17844, savedTokens) {
-  const validToken = value => typeof value === 'string' && /^[a-f0-9]{48}$/.test(value);
-  const tokens = savedTokens && validToken(savedTokens.participant) && validToken(savedTokens.operator) ? savedTokens : { participant: randomBytes(24).toString('hex'), operator: randomBytes(24).toString('hex') };
+function networkAddresses() {
   const interfaces = Object.entries(os.networkInterfaces()).flatMap(([name, values]) => (values || []).filter(x => x.family === 'IPv4' && !x.internal && !x.address.startsWith('169.254.')).map(x => ({ name, address: x.address })));
   const rank = name => /wi-?fi|wireless|wlan/i.test(name) ? 0 : /virtual|vethernet|vpn|docker|vmware|vbox/i.test(name) ? 2 : 1;
   interfaces.sort((a, b) => rank(a.name) - rank(b.name));
-  const hosts = [...new Set(interfaces.map(x => x.address))];
+  return [...new Map(interfaces.map(item => [item.address, item])).values()];
+}
+
+async function startRemoteServer(dispatch, port = 17844, savedTokens) {
+  const validToken = value => typeof value === 'string' && /^[a-f0-9]{48}$/.test(value);
+  const tokens = savedTokens && validToken(savedTokens.participant) && validToken(savedTokens.operator) ? savedTokens : { participant: randomBytes(24).toString('hex'), operator: randomBytes(24).toString('hex') };
+  let hosts = [];
   const limits = new Map();
   const devices = new Map();
   const server = http.createServer(async (req, res) => {
@@ -54,12 +58,36 @@ async function startRemoteServer(dispatch, port = 17844, savedTokens) {
   });
   await new Promise((resolve, reject) => { server.once('error', reject); server.listen(port, '0.0.0.0', resolve); });
   const actualPort = server.address().port;
-  const addresses = hosts.length ? hosts : ['127.0.0.1'];
-  const links = await Promise.all(addresses.map(async host => {
-    const participant = `http://${host}:${actualPort}/#${tokens.participant}`;
-    const operator = `http://${host}:${actualPort}/#${tokens.operator}`;
-    return { host, name: interfaces.find(x => x.address === host)?.name || 'Somente este computador', participant, operator, participantQr: await QRCode.toDataURL(participant, { width: 480, margin: 4 }), operatorQr: await QRCode.toDataURL(operator, { width: 480, margin: 4 }) };
-  }));
-  return { server, info: { links } };
+  let signature;
+  let refreshing;
+  const session = { server, info: { links: [] }, refresh };
+  async function updateLinks() {
+    const addresses = networkAddresses();
+    const nextSignature = JSON.stringify(addresses);
+    if (nextSignature === signature) return session.info;
+    const links = await Promise.all(addresses.map(async ({ address: host, name }) => {
+      const participant = `http://${host}:${actualPort}/#${tokens.participant}`;
+      const operator = `http://${host}:${actualPort}/#${tokens.operator}`;
+      const options = { width: 480, margin: 4 };
+      const participantQr = await QRCode.toDataURL(participant, options);
+      const operatorQr = await QRCode.toDataURL(operator, options);
+      return { host, name, participant, operator, participantQr, operatorQr };
+    }));
+    hosts = links.map(link => link.host);
+    signature = nextSignature;
+    session.info = { links };
+    return session.info;
+  }
+  function refresh() {
+    refreshing ??= updateLinks().finally(() => { refreshing = undefined; });
+    return refreshing;
+  }
+  try {
+    await refresh();
+    return session;
+  } catch (error) {
+    server.close();
+    throw error;
+  }
 }
 module.exports = { startRemoteServer };

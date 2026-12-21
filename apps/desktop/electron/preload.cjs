@@ -44,6 +44,7 @@ contextBridge.exposeInMainWorld('desktop', {
   deletePhoto: id => ipcRenderer.invoke('photos:delete', id),
   selectPhotoFolder: () => ipcRenderer.invoke('photos:select-folder'),
   getPhotoFolder: () => ipcRenderer.invoke('photos:get-folder'),
+  remoteRefresh: known => ipcRenderer.invoke('remote:refresh', known),
   remoteStart: () => ipcRenderer.invoke('remote:start'),
   remoteConfigure: permanent => ipcRenderer.invoke('remote:configure', permanent),
   remoteStop: () => ipcRenderer.invoke('remote:stop'),

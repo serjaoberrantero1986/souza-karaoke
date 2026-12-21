@@ -95,6 +95,78 @@
 
 ## Diário de entregas
 
+### 20/12/2026 · W04 · 🟡 Preparação da medição de sincronismo
+
+Na faixa de voz de “Like a Stone”, a análise de energia em janelas de
+10 ms indicou seis possíveis entradas perto de inícios de linha. Respiração
+e ruído podem interferir. Validar as marcas antes de usá-las como referência.
+A comparação automática foi interrompida antes das três reproduções por
+ambiente. Retomar na W04. Validação da entrega em Windows com 96 testes
+aprovados, verificação de tipos e lint sem erros.
+
+### 20/12/2026 · W04 · 🟡 Comparação audível
+
+O responsável confirmou boa reprodução nos dois trechos no Edge e no
+Electron. Quatro pausas com posição estável e retomada, com ajuste manual
+da mixagem no primeiro trecho no Edge. Próximo passo proposto para a W04
+é comparar a letra com uma referência independente de tempos.
+[Evidências e pendências](w04.md).
+
+### 20/12/2026 · W04 · 🟡 Repetição em perfis independentes
+
+Mais duas sessões integrais no Edge. No total das três, 18 reproduções,
+15 trocas e três filas esvaziadas. Variação final de −27 a +43 MiB frente
+à base de cada perfil. Próximo ensaio proposto com áudio audível no Edge
+e comparação com o Electron. [Resultados e limites](w04.md).
+
+### 20/12/2026 · W04 · 🟡 Reprodução integral no Edge
+
+Em 24min12s, duas músicas alternadas três vezes sem saltos, cinco trocas
+automáticas e fila esvaziada. Pico de 820 MiB e última leitura de 477 MiB.
+Uma sessão silenciada com ponte temporária. Repetir para avaliar a variação
+entre sessões. [Método e pendências](w04.md).
+
+### 20/12/2026 · W04 · 🟡 Trocas consecutivas no Edge
+
+Três filas de seis trechos concluídas com ponte local e saída silenciada.
+Foram 15 trocas automáticas. Memória final de 502 a 506 MiB, pico observado
+de 1109 MiB. Próxima verificação proposta com músicas integrais, sem saltos.
+[Método e limites](w04.md).
+
+### 20/12/2026 · W04 · 🟡 Fila, celular e segundo monitor
+
+No Electron, o responsável confirmou continuidade durante a queda do Wi-Fi,
+pausa e retomada pelo celular e troca automática com letra sincronizada.
+Houve avanço manual na segunda música. Permanecem as medições controladas e
+a repetição no navegador. [Evidências e limites](w04.md).
+
+### 20/12/2026 · W04 · 🟡 Áudio local
+
+- Base 4388a09. [Ensaios de áudio e memória](w04.md#áudio-local-e-letra-por-palavra--20122026).
+  Dois trechos ouvidos e aprovados pelo responsável quanto ao acompanhamento
+  do som e da letra. Verificados ganhos, pausa e retomada no player isolado.
+  Próxima ação W04: medir memória em trocas naturais e continuidade com
+  celular e tela externa durante reprodução real. Registros locais reversíveis
+  retirando apenas as seções desta rodada do diário, relatório e matriz.
+
+### 20/12/2026 · W04 · 🟡 Atualização dos QR no Windows
+
+- Base 4388a09, alterações locais. [Diagnóstico e teste no aplicativo](w04.md#qr-do-aplicativo-windows--20122026).
+  Celular físico conectado, troca simulada de interfaces e 96 testes aprovados.
+  Reversão por remoção isolada das mudanças de controle remoto e do teste.
+  Próxima ação W04: áudio e letra com amostra autorizada e validação física
+  da troca de endereço. Manter W05 e P05D.3 em espera.
+
+### 20/12/2026 · W04 · 🟡 Segundo monitor físico
+
+- Base 4388a09. [Tela pública do laboratório](w04.md#segundo-monitor-físico--20122026) verificada na saída externa 1920 × 1080, com pausa e retomada enviadas pelo PC. Registro local. Para reverter o registro, retirar somente os acréscimos desta sessão nos três documentos.
+- O celular controlou o monitor externo pela rede local. Dez comandos em ordem, papel e fila recuperados e relógio simulado avançando durante a segunda queda. Pendentes áudio e letra com material autorizado, vídeo de referência e interrupção cronometrada de 10 s no aplicativo. O botão continua em W04.
+
+### 20/12/2026 · W04 · 🟡 Retomada no Windows
+
+- Base 4388a09. [Resultados e limites](w04.md#retomada-no-windows). Repetidas as verificações de prontidão e a sessão local. As duas páginas do Edge registraram dez comandos em ordem e retomada do operador com a fila preservada.
+- Próxima ação na W04: ensaiar a referência e o navegador com amostra A autorizada, áudio longo, segundo monitor e celular em rede de teste. Manter o botão em W04. Registros locais, reversíveis removendo apenas as seções desta retomada no diário, na matriz e no relatório.
+
 ### 20/12/2026 · W04 · 🟡 Provas locais e simulações
 
 - Base remota 2dae130. [Método, medições, reprodução e pendências](w04.md). Protótipos em tools/w04, sem alterar fontes do aplicativo, dependências, configuração de implantação ou contratar serviços. Reversão isolada do commit de laboratório mediante autorização.

@@ -48,6 +48,7 @@ declare global { interface Window { desktop?: {
   deletePhoto: (id: string) => Promise<void>;
   selectPhotoFolder: () => Promise<string>;
   getPhotoFolder: () => Promise<string>;
+  remoteRefresh: (known: { host: string; name: string }[]) => Promise<RemoteInfo | null>;
   remoteStart: () => Promise<RemoteInfo>;
   remoteConfigure: (permanent: boolean) => Promise<RemoteInfo>;
   remoteStop: () => Promise<void>;
@@ -55,4 +56,8 @@ declare global { interface Window { desktop?: {
   remoteReply: (reply: { id: number; result?: unknown; error?: string }) => void;
 } } }
 export type AudioPipelineMessage = { id: string; type: 'command' | 'ready' | 'media' | 'error' | 'audio-ready' | 'diagnostic'; status?: string; pitch?: number; volume?: number; time?: number; duration?: number; seekRevision?: number; error?: string; errorCode?: number; frequency?: number; rms?: number };
-export const useRemoteStore = create<{ info: RemoteInfo | null; selected: number; connectedDevices: number; setInfo: (info: RemoteInfo | null) => void; select: (index: number) => void }>(set => ({ info: null, selected: 0, connectedDevices: 0, setInfo: info => set({ info, selected: 0, ...(info ? {} : { connectedDevices: 0 }) }), select: selected => set({ selected }) }));
+export const useRemoteStore = create<{ info: RemoteInfo | null; selected: number; connectedDevices: number; setInfo: (info: RemoteInfo | null) => void; select: (index: number) => void }>(set => ({ info: null, selected: 0, connectedDevices: 0, setInfo: info => set(state => {
+  const host = state.info?.links[state.selected]?.host;
+  const selected = info?.links.findIndex(link => link.host === host) ?? -1;
+  return { info, selected: Math.max(0, selected), ...(info ? {} : { connectedDevices: 0 }) };
+}), select: selected => set({ selected }) }));

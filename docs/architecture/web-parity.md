@@ -4,6 +4,43 @@
 
 Referência congelada para comparação: Windows 0.4.1, main 445ddf8, P05D.2A. **W01 documenta o Windows por leitura de código. Todas as linhas aguardam validação de execução e equivalência web.** W02 rastreia dependências e W03 detalha casos e critérios. Os resultados permanecem pendentes nos dois ambientes. Nenhum item abaixo declara suporte já implementado na web.
 
+## Evidências parciais W04 · 20/12/2026
+
+O [registro de laboratório no Windows](w04.md#retomada-no-windows) cobre prontidão
+e cancelamento (WIN-16, 17, 20, 21), Web Audio e memória (WIN-25 a 27) e a sessão
+em loopback (WIN-30, 31, 35). A equivalência continua pendente de execução com
+as amostras e os dispositivos do roteiro W03.
+
+Na retomada com monitor externo em 20/12, a janela de laboratório ocupou a
+saída secundária e refletiu pausa e retomada comandadas pelo PC. A execução
+do player completo e a latência medida por vídeo permanecem pendentes.
+No [ensaio com celular físico](w04.md#celular-físico-e-tela-externa--20122026),
+dez comandos chegaram em ordem e o responsável confirmou a recuperação do
+papel e da fila, além da continuidade do relógio em uma segunda queda.
+
+O [ajuste local do QR no Windows](w04.md#qr-do-aplicativo-windows--20122026)
+preserva a sessão ao atualizar endereços. O teste com o celular confirmou
+continuidade ao variar uma interface secundária simulada. A referência
+congelada da W03 continua em 445ddf8.
+
+WIN-25 a 27 · [Ensaio isolado com áudio local](w04.md#áudio-local-e-letra-por-palavra--20122026).
+O responsável aprovou o acompanhamento em dois trechos no Electron.
+Permanecem pendentes a equivalência web integrada e a retenção de memória
+durante trocas naturais de música.
+
+Na [W04 em 20/12/2026](w04.md), o Electron manteve som e letra durante a
+desconexão do celular e avançou a fila automaticamente no segundo monitor.
+A segunda música teve avanço manual. A equivalência web continua pendente.
+
+No Edge, a [W04](w04.md) verificou 15 trocas automáticas de trechos em
+três filas com PreparedPlayer e ponte local temporária. Três sessões
+integrais adicionais em perfis independentes completaram 18 reproduções
+e 15 trocas automáticas com saída silenciada. Na comparação audível de
+dois trechos, o responsável confirmou boa reprodução no Edge e no Electron.
+O ensaio usou ponte local, com ajuste manual da mixagem no primeiro trecho
+no Edge. A ativação autônoma na web e a medição independente de sincronismo
+continuam pendentes.
+
 ## Destinos das funções do AI Studio
 
 A experiência final reúne todas as funções nos fluxos principais. Nenhuma seção, rota ou entrada de menu exclusiva do AI Studio será necessária. Assegurar acesso equivalente ao administrador, inclusive a recursos avançados. Manter os nomes técnicos e caminhos legados quando necessários à compatibilidade. Retirar o acesso antigo somente após validar cada substituição em etapa autorizada.
