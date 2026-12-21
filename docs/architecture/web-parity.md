@@ -6,6 +6,18 @@ Referência congelada para comparação: Windows 0.4.1, main 445ddf8, P05D.2A. *
 
 ## Evidências parciais W04 · 20/12/2026
 
+WIN-25 a 27 · 21/12 · [Reutilização com músicas reais](w04.md#reutilização-com-músicas-reais). Protótipo Electron silenciado com LyricsView e transporte próprio. Permanecem abertas a comparação no navegador, a escuta e a latência com comandos concorrentes.
+
+WIN-25 a 27 · 21/12 · [Reutilização no Electron](w04.md#reutilização-no-electron). Um contexto e um processador com drenagem passaram no ensaio sintético de transições. Faltam músicas reais, comandos rápidos e comparação no navegador.
+
+Em 21/12, [ensaio isolado com celular](w04.md#ensaio-com-celular-em-21122026) confirmou reconexão do administrador com a fila preservada no Electron. Latência ponta a ponta e paridade web permanecem abertas.
+
+WIN-25 a 27 · [Memória de renderização em 21/12](w04.md#memória-dos-renderizadores-no-windows--21122026). Três pares por ambiente. Variação final de memória privada entre primeiro e último par de 0 MiB no Edge e +16 MiB no Electron. Em [dez pares no Electron](w04.md#trocas-e-repouso-no-electron), +32 MiB, sem queda após 60 s de repouso. [Comparação controlada](w04.md#controle-sem-áudio-e-retenção) encontrou 20 contextos fechados ainda acessíveis após coleta. No [ensaio sintético](w04.md#isolamento-do-audioworklet), registrar um módulo neutro reproduziu o comportamento. Duração da retenção e equivalência em sessão longa no Edge pendentes.
+
+Atualização de 21/12 · WIN-25 a 27. [Comparação em 12 rodadas](w04.md#comparação-automática-em-21122026)
+com as mesmas faixas no Edge e Electron. Nenhum retrocesso inesperado observado.
+Ponte simulada, saída silenciada e medição de heap JS. Não estabelece equivalência física.
+
 O [registro de laboratório no Windows](w04.md#retomada-no-windows) cobre prontidão
 e cancelamento (WIN-16, 17, 20, 21), Web Audio e memória (WIN-25 a 27) e a sessão
 em loopback (WIN-30, 31, 35). A equivalência continua pendente de execução com

@@ -1,6 +1,6 @@
 # DoRéMiFode Web — cronograma prioritário e diário
 
-**W04 parcial · retomar W04 em ambiente real · 20/12/2026**
+**W04 parcial · avaliar comandos durante a drenagem e concluir medições físicas · 21/12/2026**
 
 [Equivalência e critérios](web-parity.md) · [Roteiros W03](web-tests.md) · [Histórico P pausado](studio-checklist.md) · [Avançar em cópia local](avancar.html) · [Regras](../../AGENTS.md)
 
@@ -94,6 +94,43 @@
 - ⬜ W49 Aceite documentado, relatório de equivalência e comunicação ao responsável.
 
 ## Diário de entregas
+
+### 21/12/2026 · W04 · ✅ Ensaio isolado de reutilização com faixas reais
+
+[Duas sessões com 20 trechos cada](w04.md#reutilização-com-músicas-reais). Corrigida a leitura de notação científica no ensaio. Repetição com 420 comparações corretas, 60 interrupções sem resíduo detectado e 51 MiB em repouso. Próxima proposta — comandos concorrentes durante a drenagem. Escuta, latência física e segunda tela pendentes.
+
+### 21/12/2026 · W04 · ✅ Prova sintética de reutilização
+
+[280 sinais no Electron](w04.md#reutilização-no-electron). Reutilizar o processador diretamente deixou resíduo em 38/38 trocas. Com 250 ms de entrada silenciosa, 0/38. Próxima proposta — validar músicas e comandos rápidos em isolamento. Latência física e segunda tela pendentes.
+
+### 21/12/2026 · W04 · ✅ Isolamento do AudioWorklet
+
+[280 contextos fechados no Electron](w04.md#isolamento-do-audioworklet). A retenção também ocorreu ao registrar só o módulo neutro. Próxima proposta W04 — ensaio isolado com contexto reutilizado, sem modificar o player. Latência física e segunda tela pendentes.
+
+### 21/12/2026 · W04 · ✅ Comparação com e sem áudio
+
+[40 rodadas no Electron](w04.md#controle-sem-áudio-e-retenção). Após coleta, zero buffers e fontes monitorados acessíveis, mas 20 contextos fechados ainda acessíveis. W04 parcial. Próxima proposta — isolar o ciclo de vida dos contextos com e sem worklet. Latência física e segunda tela pendentes.
+
+### 21/12/2026 · W04 · ✅ Ensaio de dez pares e repouso
+
+[Electron, 20 trechos e 60 s de repouso](w04.md#trocas-e-repouso-no-electron). Memória privada +32 MiB entre primeiro e último par. Diagnóstico parcial. Próxima ação proposta na W04 — controle sem áudio e análise de retenção. Latência física e segunda tela pendentes.
+
+### 21/12/2026 · W04 · ✅ Medição curta de memória
+
+[12 rodadas no Windows](w04.md#memória-dos-renderizadores-no-windows--21122026). Contextos encerrados, sem retornos inesperados. Próxima ação proposta na W04 — acompanhar os 16 MiB adicionais de memória privada no Electron com sessão prolongada e repouso. Vídeo de latência e segunda tela pendentes.
+
+### 21/12/2026 · W04 · ✅ Reconexão do administrador no ensaio isolado
+
+Celular e Electron, 12 comandos, áudio e letra contínuos, pedido preservado. [Evidência e limites](w04.md#ensaio-com-celular-em-21122026). Pendentes vídeo em relógio comum, memória do processo e segunda tela. W04 parcial.
+
+### 21/12/2026 · W04 · 🟡 Comparação automática no Windows
+
+Base 4027a30. Três rodadas por música e ambiente, 12 no total, 1.440 leituras
+sem retrocessos inesperados. Pausa estável e três fontes sincronizadas
+na partida. [Medições, limites e reprodução](w04.md#comparação-automática-em-21122026).
+Manter W04 para medição física e memória de processo. Sem alteração do aplicativo,
+da biblioteca ou da Vercel. Reversão retirando compare.mjs, trial.js e os
+registros desta rodada. Entrega local, sem commit ou push.
 
 ### 20/12/2026 · W04 · 🟡 Preparação da medição de sincronismo
 
