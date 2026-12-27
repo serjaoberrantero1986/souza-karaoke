@@ -4,7 +4,7 @@ import url from '@soundtouchjs/audio-worklet/processor?url';
 import {LyricsView} from '/src/components/LyricsView.tsx';
 import {usePlayerStore as store} from '/src/stores/playerStore.ts';
 
-export function Listening({projects,track}){
+export function Listening({projects,track,record}){
   const [ready,setReady]=useState(false);
   const time=store(s=>s.currentTime);
   const index=store(s=>s.currentTrack?.id==='B'?1:0);
@@ -86,11 +86,11 @@ export function Listening({projects,track}){
   function swap(){
     const p=store.getState();
     console.log('W04 ms troca '+(index?'A':'B'));
-    p.play(index?track:{...track,id:'B',title:'Evidências',artist:'Chitãozinho & Xororó'});
+    p.play(index?track:{...track,id:'B',title:record?'Trecho B':'Evidências',artist:record?'W04':'Chitãozinho & Xororó'});
     p.seek(32);
   }
   return React.createElement('div',{className:'prepared-mix'},
     React.createElement(LyricsView,{lines:projects[index].lyrics.lines,time}),
     React.createElement('button',{onClick:()=>playing?store.getState().pause():store.getState().resume(),style:{padding:12,fontSize:18,marginRight:12}},playing?'Pausar':'Continuar'),
-    React.createElement('button',{onClick:swap,style:{padding:12,fontSize:18}},index?'Tocar My Sacrifice':'Tocar Evidências'));
+    React.createElement('button',{onClick:swap,style:{padding:12,fontSize:18}},record?(index?'Tocar trecho A':'Tocar trecho B'):(index?'Tocar My Sacrifice':'Tocar Evidências')));
 }

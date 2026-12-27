@@ -8,11 +8,17 @@ import {usePlayerStore as store} from '/src/stores/playerStore.ts';
 import {useSettingsStore} from '/src/stores/settingsStore.ts';
 import {useQueueStore} from '/src/stores/queueStore.ts';
 
-window.trial=({project,links,listen})=>{
+window.trial=({project,links,listen,record})=>{
   document.title='DoRéMiFode · W04';
   document.body.style='background:#10131b;color:white;text-align:center;font:20px Segoe UI';
   const title=document.createElement('h2');
-  title.textContent='My Sacrifice · Carregando…';
+  title.textContent='Carregando…';
+  const marker=document.createElement('div');
+  if(record){
+    marker.style.cssText='font:24px monospace;color:#77ffd6';
+    document.body.prepend(marker);
+    setInterval(()=>{marker.textContent=new Date().toISOString().slice(11,23)+' UTC · '+(window.lastMark?.label||'Aguardando toque')},40);
+  }
   document.body.prepend(title);
   const pending=new Map();
   let listener;
@@ -27,20 +33,28 @@ window.trial=({project,links,listen})=>{
     const timer=setTimeout(()=>{pending.delete(id);reject(Error('Tempo esgotado'))},4000);
     pending.set(id,(error,result)=>{
       clearTimeout(timer);pending.delete(id);
-      if(error)reject(Error(error));else resolve(result);
+      if(error)return reject(Error(error));
+      if(record && ['pause','resume'].includes(request.action)){
+        const values=/^\[\d+,\d{13},\d+\]$/.test(request.query)?JSON.parse(request.query):[];
+        const [n,t,rtt]=values;
+        const at=Date.now();
+        window.lastMark={label:'#'+(n||'?')+' '+(request.action==='pause'?'Pausar':'Retomar')+' '+new Date(at).toISOString().slice(11,23),estimatedMs:t?at-t:null,rtt};
+        marker.textContent=window.lastMark.label;
+      }
+      resolve(result);
     });
     listener({...request,id});
   });
   useSettingsStore.setState(s=>({settings:{...s.settings,operatorEnabled:true,operatorPin:'',scoreEnabled:false,autoNext:false}}));
   const p=store.getState();
-  const a={id:'A',source:'local',duration:279,title:'My Sacrifice',artist:'Creed',category:'Local'};
+  const a={id:'A',source:'local',duration:279,title:record?'Trecho A':'My Sacrifice',artist:record?'W04':'Creed',category:'Local'};
   if(!listen)useQueueStore.getState().addToQueue({...a,id:'B',title:'Evidências'},'Convidado');
   p.play(a);p.pause();p.setVolume(20);p.seek(32);
   window.position=()=>({time:store.getState().currentTime,status:store.getState().status,
     queue:useQueueStore.getState().queue.map(x=>x.id)});
   const h=React.createElement;
   createRoot(document.querySelector('#app')).render(h(MemoryRouter,null,h(RemoteBridge),
-    listen?h(Listening,{projects:listen,track:a}):h(PreparedPlayer,{sourceKey:'A',onFallback:()=>{}})));
+    listen?h(Listening,{projects:listen,track:a,record}):h(PreparedPlayer,{sourceKey:'A',onFallback:()=>{}})));
   const style=document.createElement('style');
   style.textContent='.prepared-lyrics-current{font-size:34px;font-weight:bold}.prepared-lyrics-next{opacity:.6;margin:14px}.prepared-mix{margin:20px}';
   document.head.append(style);
@@ -56,6 +70,16 @@ window.trial=({project,links,listen})=>{
       note.textContent='Administrador · Leia o QR pelo celular e toque em Continuar. Feche esta janela para encerrar.';
       if(!links.length)note.textContent='Toque em Continuar. Feche esta janela para encerrar.';
       document.body.append(note);
+      if(record){
+        const hide=document.createElement('button');
+        hide.textContent='Ocultar QR antes de gravar';
+        hide.onclick=()=>{
+          document.querySelectorAll('body > img').forEach(img=>img.remove());
+          hide.remove();
+          note.textContent='Grave as duas telas. No celular, alterne Retomar e Pausar cinco vezes, com 3 s entre toques.';
+        };
+        document.body.append(hide);
+      }
       window.ready=true;
     }
     const {time,status}=window.position();

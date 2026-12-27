@@ -55,7 +55,13 @@ const json = path => JSON.parse(readFileSync(path,'utf8'));
 const token = '/' + randomUUID();
 const args = process.argv.slice(2);
 const physical = process.argv[6] === '--phone';
+const simulate=physical && process.env.W04_PROBE==='record' && process.env.W04_SIMULATE==='1';
 const music=!physical && process.env.W04_PROBE==='music';
+const reference=!physical && process.env.W04_PROBE==='reference';
+const audible=reference && process.env.W04_AUDIBLE==='1';
+const review=reference && process.env.W04_REVIEW==='1';
+const reviewStems=reference && process.env.W04_REVIEW_STEMS==='1';
+const full=reference && process.env.W04_FULL==='1';
 const commands=!physical && process.env.W04_PROBE==='commands';
 if(physical) args.pop();
 const contexts=args.length===1 && args[0]==='--contexts' && !physical;
@@ -87,7 +93,7 @@ await build({root,configFile:false,esbuild:{jsx:'automatic'},logLevel:'error',
     if(id.endsWith('w04-entry.js'))return join(root,'w04-entry.js').replaceAll('\\','/')},
     load(id){
       if(id.endsWith('w04-listen.js'))return readFileSync(new URL('./listen.js',import.meta.url),'utf8');
-      if(id.endsWith('w04-entry.js'))return readFileSync(new URL(contexts?'./contexts.js':physical?'./phone.js':commands?'./commands.js':music?'./music.js':'./trial.js',import.meta.url),'utf8')}}]});
+      if(id.endsWith('w04-entry.js'))return readFileSync(new URL(contexts?'./contexts.js':physical?'./phone.js':commands?'./commands.js':music?'./music.js':reference?'./reference.js':'./trial.js',import.meta.url),'utf8')}}]});
 const server = await preview({root,configFile:false,build:{outDir},logLevel:'error',
   preview:{host:'127.0.0.1',port:0,strictPort:false,cors:false},
   plugins:[{name:'w04',configurePreviewServer(s){
@@ -112,22 +118,41 @@ try {
   writeFileSync(main,`const {app,BrowserWindow}=require('electron');
     app.setPath('userData',__dirname);
     if(${physical})app.remoteW04=require(${JSON.stringify(require.resolve('./electron/remote-server.cjs'))});
-    app.whenReady().then(()=>{global.win=new BrowserWindow({show:${physical},width:1100,height:800,webPreferences:{backgroundThrottling:false}});
-      win.webContents.setAudioMuted(${!physical});win.loadURL(${JSON.stringify(url)})});`);
+    app.whenReady().then(()=>{global.win=new BrowserWindow({show:${physical||reference},width:1100,height:800,webPreferences:{backgroundThrottling:false}});
+      win.webContents.setAudioMuted(${(!physical&&!audible)||simulate});win.loadURL(${JSON.stringify(url)})});`);
   const env={...process.env};
   delete env.ELECTRON_RUN_AS_NODE;
   for(const name of ['Edge','Electron']){
     if(physical ? name!=='Electron' : process.env.W04_ENGINE && process.env.W04_ENGINE!==name)continue;
     const flags=['--autoplay-policy=no-user-gesture-required','--enable-precise-memory-info'];
-    if(!physical)flags.push('--mute-audio');
-    const app = name==='Edge'? await chromium.launch({channel:'msedge',args:flags}):
+    if(!physical&&!audible)flags.push('--mute-audio');
+    const app = name==='Edge'? await chromium.launch({channel:'msedge',args:flags,headless:!audible}):
       await _electron.launch({executablePath:require('electron'),args:[...flags,main],env});
     try {
       const page = name==='Edge'?await app.newPage():await app.firstWindow();
       page.on('pageerror',error=>console.error(error.message));
-      page.on('console',m=>{if(m.type()==='error')console.error(m.text().slice(0,180))});
+      page.on('console',m=>{if(m.type()==='error')console.error(m.text().slice(0,180));if(m.text().startsWith('W04 resposta '))console.log(m.text())});
       if(name==='Edge')await page.goto(url);
       await page.waitForFunction(()=>!!window.trial,null,{timeout:15000});
+      if(reference){
+        if(reviewStems){
+          console.log('W04 faixas',JSON.stringify(await page.evaluate(data=>window.reviewStems(data),{project:projects[0]})));
+          continue;
+        }
+        if(full){
+          console.log('W04 integral',name,JSON.stringify(await page.evaluate(data=>window.full(data),{project:projects[Number(process.env.W04_FULL_INDEX||0)]})));
+          continue;
+        }
+        if(review){
+          for(let index=Number(process.env.W04_REVIEW_INDEX||0);index<(process.env.W04_REVIEW_ONLY==='1'?Number(process.env.W04_REVIEW_INDEX||0)+1:2);index++)
+            console.log('W04 revisão',index,JSON.stringify(await page.evaluate(data=>window.review(data),{project:projects[index],index,candidates:index===0&&process.env.W04_MARKS?JSON.parse(process.env.W04_MARKS):null})));
+          continue;
+        }
+        if(audible)await page.evaluate(()=>{window.W04_AUDIBLE=true});
+        for(let index=0;index<(process.env.W04_REVIEW_ONLY==='1'?1:2);index++)
+          console.log('W04 referência',name,index,JSON.stringify(await page.evaluate(data=>window.trial(data),{project:projects[index],index,candidates:index===0&&process.env.W04_MARKS?JSON.parse(process.env.W04_MARKS):null})));
+        continue;
+      }
       if(commands && !contexts){
         console.log(name,JSON.stringify(await page.evaluate(p=>window.trial(p),projects)));
         continue;
@@ -168,23 +193,34 @@ try {
         continue;
       }
       if(physical){
-        const listen=process.env.W04_PROBE==='listen';
+        const record=process.env.W04_PROBE==='record';
+        const listen=record||process.env.W04_PROBE==='listen';
         if(listen)page.on('console',m=>{if(m.text().startsWith('W04 ms '))console.log(m.text())});
         let previous, device, count=0;
         const network=listen?process.env.W04_NETWORK||'wifi':'wifi';
-        const links=network==='local'?[]:await app.evaluate(async ({app},network)=>{
+        const links=network==='local'?[]:await app.evaluate(async ({app},{network,script})=>{
           const {startRemoteServer}=app.remoteW04;
           app.w04=await startRemoteServer(async request=>{
             if(!['state','theme','pause','resume'].includes(request.action))throw Error('Use apenas pausa e retomada.');
             return global.win.webContents.executeJavaScript('window.receiveW04('+JSON.stringify(request)+')');
-          });
+          },script?0:17844);
+          if(script){
+            app.w04.server.prependListener('request',(req,res)=>{
+              res.setHeader('X-W04-Time',String(Date.now()));
+              if(req.url!=='/remote.js')return;
+              const end=res.end.bind(res);
+              res.end=body=>end(res.statusCode===200?body.toString()+'\n;'+script:body);
+            });
+          }
           return app.w04.info.links.filter(link=>network==='ethernet'?link.name==='Ethernet':/wi-?fi|wireless|wlan/i.test(link.name)).slice(0,1);
-        },network);
+        },{network,script:record?readFileSync(new URL('./record.js',import.meta.url),'utf8'):null});
         assert.equal(links.length,network==='local'?0:1);
         await page.exposeFunction('receiveW04',async request=>{
           if(!['state','theme','pause','resume'].includes(request.action))throw Error('Use apenas pausa e retomada.');
           const now=performance.now();
           const result=await page.evaluate(r=>window.dispatchPhone(r),request);
+          if(record && ['pause','resume'].includes(request.action))
+            console.log('W04 tela',await page.evaluate(()=>window.lastMark));
           const gap=now-(previous?.now??now);
           if(!device)device=request.deviceId;
           if(!previous||gap>4000||['pause','resume'].includes(request.action)){
@@ -197,9 +233,29 @@ try {
           return result;
         });
         try{
-          await page.evaluate(data=>window.trial(data),{project:projects[0],links,listen:listen?projects:null});
+          await page.evaluate(data=>window.trial(data),{project:projects[0],links,listen:listen?projects:null,record});
           await page.waitForFunction(()=>window.ready,null,{timeout:60000});
           console.log('Pronto',links.length);
+          if(simulate){
+            const browser=await chromium.launch({channel:'msedge'});
+            try{
+              const phone=await browser.newPage({isMobile:true,hasTouch:true});
+              await phone.goto(links[0].operator);
+              await phone.waitForFunction(()=>document.body.innerText.includes('UTC'),null,{timeout:12000});
+              await page.getByText('Ocultar QR antes de gravar').click();
+              assert.equal(await page.locator('body > img').count(),0);
+              for(let i=1;i<=10;i++){
+                await phone.locator('[data-action="'+(i%2?'resume':'pause')+'"]').tap({timeout:6000});
+                await page.waitForFunction(n=>window.lastMark?.label.startsWith('#'+n+' '),i,{timeout:4000});
+                const sample=await page.evaluate(()=>[window.lastMark,window.position()]);
+                assert(Number.isFinite(sample[0].estimatedMs));
+                assert.equal(sample[1].status,i%2?'playing':'paused');
+                await page.waitForTimeout(700);
+              }
+              console.log('W04 simulação OK');
+            }finally{await browser.close()}
+            continue;
+          }
           await page.waitForEvent('close',{timeout:900000}).catch(()=>{});
         }finally{await app.evaluate(({app})=>{app.w04.server.close();app.w04.server.closeAllConnections()}).catch(()=>{})}
         continue;

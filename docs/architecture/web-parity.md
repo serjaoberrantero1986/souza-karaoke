@@ -2,11 +2,36 @@
 
 [Prioridade e diário](web-checklist.md) · [W03 · 49 roteiros e registro de execução](web-tests.md) · [Histórico Windows](studio-checklist.md)
 
-Referência congelada para comparação: Windows 0.4.1, main 445ddf8, P05D.2A. **W01 documenta o Windows por leitura de código. Todas as linhas aguardam validação de execução e equivalência web.** W02 rastreia dependências e W03 detalha casos e critérios. Os resultados permanecem pendentes nos dois ambientes. Nenhum item abaixo declara suporte já implementado na web.
+Referência congelada para comparação: Windows 0.4.1, main 445ddf8, P05D.2A. **W01 documenta o Windows por leitura de código. As linhas da matriz aguardam aceite de equivalência web.** W02 rastreia dependências e W03 detalha casos e critérios. As provas isoladas da W04 estão registradas abaixo e [consolidadas no diário](w04.md#pendências-antes-da-w05). Nenhum item abaixo declara suporte já implementado na web.
 
 ## Evidências parciais W04 · 20/12/2026
 
-Em 21/12/2026 a W04 foi pausada a pedido do responsável. [Medições físicas pendentes](w04.md#pendências-antes-da-w05) por falta de câmera adicional e segunda tela. A escuta aprovada no protótipo não encerra a equivalência web.
+O [parecer de 27/12](w04.md#proposta-de-decisão-sobre-a-w04--27122026)
+mantém W04 parcial. O responsável aceitou usar as evidências das
+três músicas, celular físico e reconexão no [rascunho W05](w05-plan.md).
+Segundo monitor, latência física precisa e equivalência final
+permanecem sem aceite.
+
+Consolidação em 27/12: três músicas completas tiveram 755 palavras
+observadas no renderer do Edge e Electron em relação aos tempos
+salvos. A primeira teve cinco marcas vocais confirmadas e seis
+rejeitadas na ampliação. A terceira teve sete confirmadas e duas
+rejeitadas, além de escuta positiva de trechos das três faixas.
+A segunda teve nove marcas confirmadas em revisão estrita. No total,
+21 marcas foram confirmadas nas três músicas e oito candidatas
+adicionais foram rejeitadas.
+O controle físico e a reconexão têm evidências. Permanecem a
+apresentação estendida, latência física precisa e aceite de paridade.
+
+Em 26/12, seis inícios de linha foram comparados com marcas de energia
+vocal no Edge e Electron. As diferenças observadas no DOM ficaram entre
+−9 e 81 ms. O ensaio usou trechos silenciados e relógio AudioContext.
+Apresentação física e áudio de saída continuam sem medida comum.
+
+Em 26/12/2026 a W04 foi retomada no laboratório com um monitor. Dez comandos
+do celular produziram os estados esperados. A estimativa de resposta interna
+não encerra as [medições físicas pendentes](w04.md#pendências-antes-da-w05)
+nem comprova equivalência web.
 
 WIN-25 a 27 · 21/12 · [Escuta no Electron](w04.md#escuta-no-electron) com controle de administrador pelo Wi-Fi. Operador confirmou som e letra sem atraso perceptível. Faltam medição física ponta a ponta e escuta web integrada.
 

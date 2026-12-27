@@ -1,6 +1,6 @@
 # DoRéMiFode Web — cronograma prioritário e diário
 
-**W04 parcial e pausada · aguardando equipamentos para medições físicas · 21/12/2026**
+**W04 parcial · três projetos e controle físico ensaiados · 27/12/2026**
 
 [Equivalência e critérios](web-parity.md) · [Roteiros W03](web-tests.md) · [Histórico P pausado](studio-checklist.md) · [Avançar em cópia local](avancar.html) · [Regras](../../AGENTS.md)
 
@@ -94,6 +94,187 @@
 - ⬜ W49 Aceite documentado, relatório de equivalência e comunicação ao responsável.
 
 ## Diário de entregas
+
+### 27/12/2026 · W05 · 🟡 Recorte musical processado na VPS
+
+Um WAV de 30 segundos, autorizado e conferido por SHA-256 após transferência
+temporária, foi processado no contêiner isolado sem rede, com 1 CPU e 4 GiB.
+As duas separações encadeadas produziram quatro faixas em 350 segundos;
+pico de 2,64 GB. [Registro e limites](w05-plan.md#prova-isolada-na-vps-oracle--27122026).
+Pendente escuta das saídas, teste de música completa, concorrência e
+remoção do recorte temporário. O contêiner parado conserva os resultados
+para revisão. W04 e W05 permanecem parciais; botão em W04. Registro local,
+reversível pela remoção desta seção e da medição no plano W05. Próxima
+ação: exportar as faixas da prova para escuta e avaliar a arquitetura.
+
+### 27/12/2026 · W05 · 🟡 Prova CPU ARM na VPS
+
+[Evidências e limites](w05-plan.md#prova-isolada-na-vps-oracle--27122026).
+Contêiner isolado com limite de 1 CPU e 4 GiB instalou o pipeline de
+separação, carregou os dois modelos com hashes idênticos aos do PC e
+produziu faixas de um sinal técnico de 12 segundos. Tempos isolados:
+2min02s e 1min28s; pico de 2,14 GB medido apenas no segundo. Nenhuma
+música pessoal foi enviada ou convertida na VPS. A prova encadeada
+terminou em 195 segundos, com pico de 2,59 GB e logs preservados após
+queda da conexão SSH. O custo observado da instância foi R$ 0,00 entre
+junho e dezembro, mas a cota atual publicada
+não confirma a gratuidade futura da configuração. Imagem e volume de
+laboratório permanecem na VPS. Próxima ação: prova encadeada com uma
+amostra musical autorizada e medição de recursos, após combinar a
+transferência do arquivo. W04 e W05 seguem parciais; botão em W04.
+Registro local, reversível pela remoção desta seção e do registro W05.
+
+### 27/12/2026 · W05 · 🟡 Cenários de custos para planejamento condicional
+
+O [rascunho W05](w05-plan.md#cenários-de-preço-público-em-27122026)
+registra preços oficiais consultados em 27/12/2026 e cenários mensais
+ilustrativos de arquivos, tráfego e banco. Processamento remoto permanece
+sem preço até medir tempo faturável em infraestrutura escolhida. Nenhum
+fornecedor, orçamento, implantação ou migração foi aprovado. W04 segue
+parcial e continua como ID do botão. Próxima ação: definir hipóteses reais
+de uso e critérios de arquitetura para decisão da W05. Registros locais;
+reversão pela remoção desta seção e dos cenários no rascunho.
+
+### 27/12/2026 · W04 · 🟡 Aceite para planejamento condicional
+
+Com apenas PC e celular, a W04 tem evidência de três músicas,
+controle físico e reconexão. O [parecer](w04.md#proposta-de-decisão-sobre-a-w04--27122026)
+mantém a etapa parcial e registra segundo monitor e latência
+física como pendências. O responsável aceitou usar os dados
+disponíveis para [planejar a W05](w05-plan.md), sem autorizar
+implementação nem marcar W04 como concluída.
+
+### 27/12/2026 · W04 · 🟡 Revisão estrita da segunda música
+
+Nove marcas ouvidas novamente com critério de nova palavra no ponto
+indicado, todas confirmadas. Síntese de 21 marcas confirmadas entre
+as três músicas, com oito candidatas rejeitadas nas demais.
+[Registro](w04.md#27122026--revisão-estrita-da-segunda-música).
+
+### 27/12/2026 · W04 · Cinco marcas na primeira música
+
+Dez candidatas adicionais avaliadas. Quatro confirmadas e seis
+rejeitadas pelo critério de nova palavra no ponto indicado. Restos
+da frase anterior foram rejeitados. Com a marca anterior, cinco
+referências vocais válidas.
+Mediana de 20 ms no Edge e Electron contra o destaque da palavra.
+[Evidências](w04.md#27122026--mais-marcas-na-primeira-música).
+
+### 27/12/2026 · W04 · 🟡 Consolidação de três músicas
+
+Três músicas completas somaram 755 palavras observadas no Edge e no
+Electron. A terceira teve escuta positiva em nove trechos e sete
+marcas vocais confirmadas, com duas rejeitadas após esclarecimento.
+Comandos do celular e reconexão têm evidência; segunda tela e
+latência física precisa seguem pendentes. A W04 não foi encerrada.
+[Síntese e próximos critérios](w04.md#pendências-antes-da-w05).
+
+### 27/12/2026 · W04 · 🟡 Novas marcas vocais
+
+Nove candidatas avaliadas na terceira amostra, em duas sessões. O
+responsável esclareceu depois que as marcas 4 e 5 continham apenas a
+continuação da palavra anterior. Foram rejeitadas. Sete marcas ficaram
+confirmadas. Somente essas sete entraram no resumo. Medianas de
+28 ms no Edge e 20 ms no Electron, com máximos de 52 e 71 ms.
+[Registro](w04.md#27122026--ampliação-da-referência-vocal-da-terceira-amostra).
+
+### 27/12/2026 · W04 · 🟡 Escuta da terceira amostra
+
+Nove trechos avaliados. Instrumental e voz principal foram considerados
+adequados em três pontos cada. O responsável esclareceu que as três
+marcações “Com problema” no coral decorreram de não ter percebido qual
+faixa estava ouvindo. Elas não indicam defeito. Após o esclarecimento,
+o responsável considerou os três trechos de coral adequados. A
+avaliação perceptiva foi positiva nos nove trechos amostrados.
+Somente uma marca vocal passou no filtro automático estrito.
+[Registro](w04.md#27122026--escuta-da-terceira-amostra-em-andamento).
+
+### 26/12/2026 · W04 · 🟡 Terceira amostra integral
+
+Projeto adicional de 174,289 s com três faixas e 289 palavras.
+Edge e Electron observaram 289 de 289 destaques, com medianas por
+terço estáveis. O manifesto ainda pede revisão auditiva da separação.
+[Evidências](w04.md#26122026--terceira-amostra-integral).
+
+### 26/12/2026 · W04 · 🟡 Revisão das pendências
+
+O diário foi alinhado aos ensaios recentes. Permanecem terceira faixa
+autorizada, referência vocal mais ampla, segundo monitor e medição física
+precisa. Validação local com 96 testes, tipos e lint aprovados. W05
+permanece pendente. [Pendências atualizadas](w04.md#pendências-antes-da-w05).
+
+### 26/12/2026 · W04 · 🟡 Pico do Electron não reproduzido
+
+Repetição integral de 294,092 s concluiu 203 de 203 palavras.
+Mediana 9 ms, máximo 29 ms, sem atrasos acima de 80 ms. O pico
+anterior de 720 ms não se repetiu. A causa da pausa anterior na
+amostragem continua desconhecida. [Registro](w04.md#26122026--repetição-do-pico-no-electron).
+
+### 26/12/2026 · W04 · 🟡 Segunda música integral
+
+Edge e Electron observaram 203 de 203 palavras em 294,092 s.
+Medianas por terço estáveis. Picos isolados de 121 ms no Edge e
+720 ms no Electron. Repetição do Electron interrompida por fechamento
+da janela. [Evidências e limites](w04.md#26122026--segunda-música-integral-e-deriva).
+
+### 26/12/2026 · W04 · 🟡 Música inteira no renderer
+
+Reprodução integral de 171,178 s no Edge e Electron. Após corrigir
+o coletor para frases repetidas, 263 de 263 palavras foram observadas
+nos dois ambientes. Mediana de 11 ms contra os tempos salvos. Esta é
+verificação do renderer, sem referência vocal independente para todas
+as palavras. [Método e limites](w04.md#26122026--música-integral-e-263-palavras).
+
+### 26/12/2026 · W04 · 🟡 Revisão das marcas vocais
+
+Dez trechos foram avaliados sem exibir a letra. O responsável confirmou
+início vocal perceptível nas dez marcas, sem rejeições ou dúvidas. Ainda
+faltam referência temporal precisa para mais palavras e validação física
+do painel e alto-falantes. [Registro](w04.md#26122026--revisão-auditiva-das-dez-marcas).
+
+### 26/12/2026 · W04 · 🟡 Repetição audível
+
+Dez trechos curtos de voz por ambiente foram reproduzidos com destaque
+da letra. Diferenças de −9 a 71 ms no Edge e −9 a 89 ms no Electron
+relativas às candidatas vocais. A avaliação auditiva do responsável e
+a medição da saída física permanecem pendentes. Na repetição com pausas,
+o responsável confirmou bom acompanhamento de voz e letra nos dois
+ambientes.
+
+### 26/12/2026 · W04 · 🟡 Palavras internas
+
+Quatro palavras internas adicionadas à amostra, com dez marcas vocais
+por ambiente no total. A observação do destaque no DOM funcionou.
+Correspondências vocais ainda precisam de revisão independente e
+comparação com áudio audível. [Detalhes](w04.md#26122026--palavras-internas-contra-marcas-vocais).
+
+### 26/12/2026 · W04 · 🟡 Cobertura de palavras e sílabas
+
+Os dois projetos possuem 66 linhas e 466 palavras com tempos, mas
+nenhuma sílaba marcada. A varredura de sílabas ficou indisponível para
+estas amostras. Próxima ação proposta é validar mais entradas vocais
+independentemente e comparar o destaque das palavras.
+
+### 26/12/2026 · W04 · 🟡 Destaque contra marcas vocais
+
+Seis inícios de linha observados no DOM durante trechos com relógio de
+áudio. Edge entre 1 e 81 ms após a marca vocal, Electron entre −9 e
+71 ms, com janela visível. Ainda faltam painel, áudio de saída e
+amostragem de mais linhas. [Método e limites](w04.md#26122026--destaque-visível-contra-referência-vocal).
+
+### 26/12/2026 · W04 · 🟡 Referência vocal para sincronismo
+
+Seis entradas vocais estáveis foram associadas a inícios de linha com
+diferenças de −20 a +70 ms nos arquivos preparados. A verificação do
+destaque renderizado contra essas marcas permanece pendente.
+[Método e limites](w04.md#26122026--referência-vocal-independente).
+
+### 26/12/2026 · W04 · 🟡 Controle pelo celular na tela principal
+
+Base fc590f6. Dez comandos simulados e dez do mesmo celular com resposta
+esperada. Mediana estimada de 64 ms do evento de toque até a confirmação
+do aplicativo. [Método e limites](w04.md#ensaio-adaptado-na-tela-principal).
+Permanecem pendentes câmera em relógio comum e tela estendida. Sem W05.
 
 ### 21/12/2026 · W04 · 🟡 Pausa solicitada pelo responsável
 
