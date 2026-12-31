@@ -18,6 +18,8 @@
     "package:win": "node scripts/package-windows.mjs"
   },
   "dependencies": {
+    "@karaoke/shared": "workspace:*",
+    "@karaoke/ui": "workspace:*",
     "@soundtouchjs/audio-worklet": "2.1.1",
     "lucide-react": "^0.468.0",
     "qrcode": "^1.5.4",

@@ -1,3 +1,4 @@
+import { platform } from '../platform/electronBridge';
 import { useEffect, useState } from 'react';
 import { Button, Modal } from './ui';
 import { useDriveBackupStore } from '../stores/driveBackupStore';
@@ -11,7 +12,7 @@ export function GoogleDriveBackup({ onClose, onLibraryChanged }: { onClose: () =
   const [progress, setProgress] = useState<{ current: number; total: number }>();
   const [restored, setRestored] = useState(''); const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [library, setLibrary] = useState<{ folder: string; available: boolean }>({ folder: '', available: false });
-  const desktop = window.desktop;
+  const desktop = platform.desktop;
   const transfer = useDriveBackupStore();
   const backupRunning = transfer.status === 'running';
   const isBusy = busy || backupRunning;

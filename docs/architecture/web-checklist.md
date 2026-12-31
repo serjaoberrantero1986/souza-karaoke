@@ -1,13 +1,13 @@
 # DoRéMiFode Web — cronograma prioritário e diário
 
-**W04 parcial · três projetos e controle físico ensaiados · 27/12/2026**
+**W04 encerrada com ressalvas · W05 decisão concluída com riscos · W06–W10 concluídas · W11 aguarda autorização · 31/12/2026**
 
 [Equivalência e critérios](web-parity.md) · [Roteiros W03](web-tests.md) · [Histórico P pausado](studio-checklist.md) · [Avançar em cópia local](avancar.html) · [Regras](../../AGENTS.md)
 
 ## Retomar pelo celular, pelo PC ou em nova conversa
 
 1. Conferir a branch, o último commit, diferenças locais e este diário na versão mais recente do GitHub. Se o dispositivo não tem cópia de trabalho, registrar essa limitação. Não sobrescrever alterações concorrentes.
-2. Consultar a matriz e o diário antes de agir. A próxima autorização curta é **Autorizo retomar somente W04**. Para sincronizar a entrega, acrescentar **incluindo commit e push**. No celular basta enviar o pedido na conversa. O HTML local apenas copia uma sugestão, que pode ficar desatualizada.
+2. Consultar a matriz e o diário antes de agir. A próxima autorização curta é **Autorizo W11**. Para sincronizar a entrega, acrescentar **incluindo commit e push**. No celular basta enviar o pedido na conversa. O HTML local apenas copia uma sugestão, que pode ficar desatualizada.
 3. Executar uma etapa autorizada por vez. Registrar adaptações aprovadas aqui, na matriz e nas regras afetadas. Manter resumo, diário e botão alinhados. Se parcial ou bloqueada, conservar o ID. Registrar data, base, alterações, validação, pendências, reversão e próximo passo. Indicar ao responsável o commit publicado ou o que continua local.
 4. Em W49, aplicar os critérios da matriz. Comunicar explicitamente quando a web alcançar a referência Windows. Aguardar nova autorização antes da P05D.3.
 
@@ -28,16 +28,16 @@
 - ✅ W01 Inventariar telas, funções, permissões e fluxos Windows, inclusive falhas e ferramentas avançadas. Registrar caminhos e evidências na matriz.
 - ✅ W02 Auditar cada dependência do Electron, processos Python e armazenamento local.
 - ✅ W03 Completar a matriz Windows × Web e definir testes reproduzíveis por fluxo.
-- 🟡 W04 Provar os pontos críticos com mídia autorizada, incluindo sincronismo, memória, latência, múltiplas telas e desconexão.
-- ⬜ W05 Definir arquitetura e custos a partir das medições e registrar alternativas.
+- 🟡 W04 Provar os pontos críticos com mídia autorizada, incluindo sincronismo, memória, latência, múltiplas telas e desconexão. Encerrada com dispensa expressa das medições físicas restantes em 30/12/2026.
+- ✅ W05 Definir arquitetura e limites de custo a partir das medições disponíveis e registrar alternativas. [Decisão e testes transferidos](w05.md). A execução ARM e o custo em carga real não foram aprovados.
 
 ### Ciclo W2 — Fundação multiplataforma
 
-- ⬜ W06 Organizar monorepositório de forma incremental.
-- ⬜ W07 Extrair regras compartilhadas.
-- ⬜ W08 Compartilhar componentes e identidade visual.
-- ⬜ W09 Isolar integrações nativas por plataforma.
-- ⬜ W10 Montar aplicação web funcional e prever prévia privada para revisão pelo celular.
+- ✅ W06 Organizar monorepositório de forma incremental. [Pacote web reservado e validação](w06.md).
+- ✅ W07 Extrair regras compartilhadas. [Primeira regra e validação](w07.md).
+- ✅ W08 Compartilhar componentes e identidade visual. [Primeiros componentes e tokens](w08.md).
+- ✅ W09 Isolar integrações nativas por plataforma. [Ponte e validação](w09.md).
+- ✅ W10 Montar aplicação web funcional e prever prévia privada para revisão pelo celular. [Base web e validação](w10.md).
 - ⬜ W11 Adaptar layout para toque e diferentes resoluções e instalar como PWA.
 
 ### Ciclo W3 — Serviços e persistência
@@ -94,6 +94,78 @@
 - ⬜ W49 Aceite documentado, relatório de equivalência e comunicação ao responsável.
 
 ## Diário de entregas
+
+### 31/12/2026 · Publicação e retomada em outro computador
+
+As alterações W05–W10 foram integradas ao trabalho remoto de 27/12/2026, preservando os registros de ambas as máquinas. O estado atual está no HEAD de `main`: W11 é a próxima etapa autorizável, W04 mantém ressalvas para W49 e P05D.3 segue pausada. Para retomar, conferir `git status`, `git fetch origin main`, atualizar a cópia local sem descartar trabalho próprio e pedir **“Vamos continuar de onde parei”**. A leitura de `AGENTS.md`, deste diário e da matriz define o contexto; o pedido curto não autoriza W11 automaticamente.
+
+### 31/12/2026 · W10 · ✅ Primeira aplicação web funcional
+
+`apps/web` inicia uma interface com seleção e reprodução de áudio local durante a sessão do navegador. Ela usa `@karaoke/shared` e `@karaoke/ui`, sem alterar o desktop. [Escopo, testes, plano de prévia privada e limites](w10.md). Build web, HTTP do Vite web, fluxo de áudio sintético no Chromium e regressão Windows (98 testes) passaram. O Vite desktop permanece com timeout de causa indeterminada. A prévia no celular foi planejada, sem implantação; nenhuma linha da matriz foi declarada equivalente. W11 é a próxima etapa, mediante autorização. A validação foi local; a publicação veio depois, sem incluir mídia pessoal.
+
+### 31/12/2026 · W09 · ✅ Acesso ao Electron isolado no renderer
+
+O contrato da ponte e os 79 acessos nativos do renderer foram centralizados em `platform/electronBridge.ts`, preservando as verificações existentes. [Escopo, testes, limites e reversão](w09.md). Typecheck, lint, build, 98 testes, prévia compilada no Chromium e smoke Electron com perfil temporário passaram. O servidor Vite de desenvolvimento não respondeu durante uma tentativa E2E; causa pendente. O remoto está um commit à frente (`d4fe67d`) e deverá ser conciliado antes de publicação. W10 é a próxima etapa, mediante autorização. Trabalho local, sem commit ou push.
+
+### 31/12/2026 · W08 · ✅ Controles básicos e tokens visuais compartilhados
+
+O pacote privado `@karaoke/ui` passou a fornecer `Button`, `IconButton`, `EmptyState` e seus estilos com os tokens atuais. O desktop mantém os imports anteriores. [Escopo, riscos e validação](w08.md). Typecheck, lint, build e 96 testes passaram; comparação visual física, Playwright e consumo pela web não foram executados. W09 é a próxima etapa. Trabalho local, sem commit ou push; alterações preexistentes preservadas.
+
+### 31/12/2026 · W07 · ✅ Regras de apresentação e tempo de letra compartilhadas
+
+`displayTrack` e três funções de tempo da letra foram extraídas para o pacote privado `@karaoke/shared`, mantendo os módulos desktop como reexports. [Escopo, risco e reversão](w07.md). Typecheck, lint, build e 96 testes passaram. Interface Electron, instalação e consumo pela web não foram testados. W08 é a próxima etapa. Trabalho local, sem commit ou push; diferenças pessoais preexistentes preservadas.
+
+### 30/12/2026 · W06 · ✅ Workspace preparado sem mover o desktop
+
+Criado o pacote privado vazio `@karaoke/web` em `apps/web`; o lockfile ganhou somente seu importador. O desktop permaneceu no local e o lint passou a ignorar `release/`, pasta de instaladores gerados. [Escopo, testes e reversão](w06.md). Workspace com três projetos; typecheck, build e 96 testes unitários passaram; lint padrão passou após ajuste. Playwright, smoke Electron e execução em OCI não foram rodados porque nenhuma interface ou runtime mudou. W07 é a próxima etapa, ainda não iniciada. Alterações locais, sem commit ou push.
+
+### 30/12/2026 · W05 · ✅ Decisão de arquitetura e limites de custo
+
+[Decisão W05](w05.md#decisão-w05-para-orientar-w06-a-w49): OCI A1 Always Free como destino da camada web, acervo local com backup Google Drive e motor Windows preservado. Preparação web na A1 condicionada ao teste de worker em W26/W27; orçamento real e carga integrada em W44; equivalência apenas em W49. Cenários de armazenamento mostram que a franquia de objetos não comporta um acervo crescente. A conclusão é documental, sem VM, implantação, migração ou teste ARM. W06 é a próxima etapa e ainda não foi iniciada. Registros locais, sem commit ou push; arquivos pessoais e exclusões preexistentes não foram incorporados.
+
+### 30/12/2026 · W05 · 🟡 Diagnóstico reproduzível da A1
+
+Criado [diagnóstico de leitura](../../tools/w05/arm_probe.py) para executar futuramente na A1 sem instalar pacotes ou usar mídia. Ele foi validado nos três ambientes Python do Windows; detectou os dois modelos de separação e a diferença de versões Torch/Torchaudio no ambiente de sílabas. `pip check` não encontrou requisitos quebrados. [Comandos, resultados e limites](w05.md#diagnóstico-reproduzível-sem-instalação). Não houve teste ARM ou faixa completa. O aplicativo e o acervo não foram modificados. W05 e botão Avançar continuam em W05; alterações locais, sem commit ou push.
+
+### 30/12/2026 · W05 · 🟡 Pacotes ARM64 publicados; execução pendente
+
+O PC tinha 5.341.016.064 bytes de RAM livre; a faixa completa não foi iniciada. A [auditoria de pacotes e roteiro ARM](w05.md#auditoria-de-pacotes-arm64-em-30122026) encontrou distribuições públicas para Python 3.12/Linux ARM64 de Torch 2.14.1 e ONNX Runtime 1.31.0, além do wheel genérico de audio-separator 0.47.1. Não há acesso à VM A1 nesta sessão, portanto instalação, modelos, letras e desempenho continuam sem prova. Não foram alterados o player, dependências ou arquivos de música. W05 e botão Avançar permanecem em W05. Registros locais, sem commit ou push.
+
+### 30/12/2026 · W05 · 🟡 Compatibilidade ARM e divisão provisória de responsabilidades
+
+A RAM livre nesta retomada era de 4.490.207.232 bytes, abaixo do limite mínimo do ensaio completo; a separação não foi iniciada. A leitura de `tools/studio/separate.py`, dos requisitos Python e de `tools/studio/CLOUD.md` identificou dependências nativas que precisam de teste na A1 ARM. [Arquitetura provisória e critérios de validação](w05.md#compatibilidade-arm-e-critério-de-decisão). O processamento permanece sem validação em ARM, sem instalação ou migração. A instrução curta deste cronograma foi alinhada à W05. Alterações locais, sem commit ou push.
+
+### 30/12/2026 · W05 · 🟡 Limites de acervo na OCI
+
+Nova leitura encontrou 4,76 GB de RAM livre, ainda abaixo dos 8 GiB exigidos para o ensaio da faixa inteira. Sem iniciar separação, foram examinados os tempos de 22 manifestos locais concluídos: média de 365,69 s apenas para a separação no Windows. A [análise W05](w05.md#capacidade-de-armazenamento-e-tempos-observados) confronta a amostra de 311 GB por 1.000 projetos com a franquia OCI de 200 GB de volumes, incluindo boot, e 20 GB de Object Storage. A1 ARM, letras, fila e custo real permanecem sem validação. O pedido copiado pelo botão Avançar foi alinhado à W05; alterações locais, sem commit ou push.
+
+### 30/12/2026 · W05 · 🟡 Faixa completa adiada por margem de RAM
+
+O Windows tinha aproximadamente 3,8 GB de RAM livre; o trecho anterior alcançou 3,21 GB de memória residente observada. [O ensaio da faixa completa](w05.md#ensaio-da-faixa-completa-adiado-por-memória-insuficiente) não foi iniciado para preservar o PC. O script local agora prevê limite de memória e verificação prévia, que recusou a execução sem criar saída. Interrupção durante processamento, faixa completa e ARM ainda não validados. Sem alteração do aplicativo, commit ou push.
+
+### 30/12/2026 · W05 · 🟡 Medição contínua de separação
+
+Segunda execução de trecho de 20 s. [103 amostras e tempos por passagem](w05.md#medição-contínua-de-20-s-no-windows). Manifesto concluído em 73,08 s, pico observado de 3,21 GB de RAM agregada e 114 MB de arquivos temporários. Resultado Windows, sem letra e sem ARM. A W05 continua parcial.
+
+### 30/12/2026 · W05 · 🟡 Ensaio local de separação
+
+Trecho de 20 s de projeto já preparado, isolado em diretório temporário. [Resultado e limitações](w05.md#ensaio-local-de-separação-em-30122026). Tempo de 87,38 s, saída de 26,46 MB, leitura pontual de aproximadamente 3,14 GB no processo Python. Ainda faltam pico contínuo, tempo por passagem, letra, música inteira e medição em ARM para concluir a meta Always Free.
+
+### 30/12/2026 · W05 · meta Always Free registrada
+
+O responsável confirmou OCI e a meta de reduzir recursos para a franquia Ampere A1 Always Free. A cota oficial de referência é 2 OCPUs e 12 GB de RAM no total das instâncias A1. [Critérios de medição e limitações](w05.md#requisito-de-capacidade-da-oracle-cloud). O pico anterior não foi localizado nesta cópia. Próximo ensaio: medir cada etapa do processo Python, incluindo picos e espaço temporário, antes de decidir hospedá-lo.
+
+### 30/12/2026 · W05 · 🟡 Medição do acervo e pesquisa de custos
+
+Base local fc590f6. Lidos manifestos e tamanhos de 22 projetos autorizados. Média de 235,13 s e 296,7 MiB por diretório. [Premissas, fontes oficiais e decisão provisória](w05.md#amostra-local-e-referências-de-30122026). A duração do processamento e o cenário de uso ainda faltam para dimensionar a OCI. Nenhum serviço contratado ou implantado.
+
+### 30/12/2026 · W05 · correção da infraestrutura escolhida
+
+O responsável esclareceu que pretende permanecer na Oracle Cloud. A pesquisa anterior de Cloud Run, R2 e S3 foi um desvio da preferência do projeto. A W05 passa a comparar configurações locais, OCI e híbridas, com preços e limites oficiais da Oracle. Ainda não há orçamento aprovado.
+
+### 30/12/2026 · W04 → W05 · decisão do responsável
+
+O responsável dispensou a filmagem da latência ponta a ponta e a validação com segundo monitor por indisponibilidade dos equipamentos. Relatou atraso mínimo na escuta. Esses dois critérios permanecem sem medição e não recebem aprovação. A W04 encerra com ressalvas para permitir a W05. A validação física continua como risco antes de declarar equivalência em W49. W05 inicia pela definição da arquitetura e levantamento de custos.
 
 ### 27/12/2026 · W05 · 🟡 Recorte musical processado na VPS
 

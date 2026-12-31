@@ -1,3 +1,4 @@
+import { platform } from '../platform/electronBridge';
 import { useEffect, useRef, useState } from 'react';
 import { usePlayerStore } from '../stores/playerStore';
 import { useSettingsStore } from '../stores/settingsStore';
@@ -42,8 +43,8 @@ export function BackgroundMusic() {
     setTracks([]);
     setIndex(0);
     failures.current.clear();
-    if (backgroundMusic && window.desktop) {
-      void window.desktop.loadBackgroundMusic(backgroundMusicSource).then(list => {
+    if (backgroundMusic && platform.desktop) {
+      void platform.desktop.loadBackgroundMusic(backgroundMusicSource).then(list => {
         if (!cancelled) setTracks(shuffleBackgroundMusic ? shuffled(list, previous.current) : list);
       }).catch(error => {
         const detail = error instanceof Error ? error.message.replace(/^Error invoking remote method '[^']+': Error: /, '') : 'Confira a fonte de áudio nas configurações.';

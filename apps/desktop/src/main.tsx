@@ -1,6 +1,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { App } from './App';
+import '@karaoke/ui/styles.css';
 import './styles.css';
 import { YoutubeAudioSource, YoutubeAudioOutput } from './components/YoutubeAudioWindows';
 

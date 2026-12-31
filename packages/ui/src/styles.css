@@ -1,0 +1,19 @@
+:root {
+  font-family: Arial, Helvetica, sans-serif; font-synthesis: none; color-scheme: dark;
+  --bg-primary: #080808; --bg-secondary: #111; --bg-tertiary: #191919;
+  --surface: #1f1f1f; --surface-hover: #383838; --surface-active: #292929;
+  --control: #2c2c2c; --border: #353535; --border-subtle: #282828;
+  --text-primary: #f4f4f4; --text-secondary: #a0a0a0; --text-muted: #808080;
+  --accent: #ff8800; --danger: #db3038; --success: #17c977; --white: #fff; --black: #000;
+  --radius-small: 6px; --radius-medium: 10px; --radius-large: 16px;
+  --overlay: rgb(0 0 0 / 70%); --panel-width: 60vw;
+  color: var(--text-primary); background: var(--bg-primary); font-size: 16px;
+}
+.button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: var(--control); border: 0; border-radius: var(--radius-small); color: var(--text-primary); padding: 10px 16px; font-size: 14px; font-weight: 600; white-space: nowrap; min-height: 36px; }
+.button:hover:not(:disabled) { background: var(--surface-hover); }
+.button.primary, .active { background: var(--accent); color: var(--black); }
+.button.primary:hover:not(:disabled) { background: color-mix(in srgb, var(--accent), var(--white) 16%); }
+.button.danger { background: var(--danger); color: var(--white); }
+.icon-button { padding: 8px; min-width: 32px; }
+.empty-state { min-height: 180px; height: 100%; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 10px; color: var(--text-muted); text-align: center; padding: 24px; }
+.empty-state h2 { font-size: 16px; margin: 0; }.empty-state p { font-size: 13px; margin: 0; }

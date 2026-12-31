@@ -1,3 +1,4 @@
+import { platform } from '../platform/electronBridge';
 import { useEffect, useRef } from 'react';
 import { SoundTouchNode } from '@soundtouchjs/audio-worklet';
 import processorUrl from '@soundtouchjs/audio-worklet/processor?url';
@@ -6,7 +7,7 @@ import type { AudioPipelineMessage } from '../stores/remoteStore';
 
 const params = new URLSearchParams(window.location.search);
 const pipelineId = params.get('pipeline') || '';
-const send = (message: Omit<AudioPipelineMessage, 'id'>) => window.desktop?.audioSend({ id: pipelineId, ...message });
+const send = (message: Omit<AudioPipelineMessage, 'id'>) => platform.desktop?.audioSend({ id: pipelineId, ...message });
 
 export function YoutubeAudioSource() {
   const mount = useRef<HTMLDivElement>(null);
@@ -19,7 +20,7 @@ export function YoutubeAudioSource() {
       if (latest.status === 'playing' && player.getPlayerState() !== 1) player.playVideo();
       else if (latest.status !== 'playing' && player.getPlayerState() === 1) player.pauseVideo();
     };
-    const unsubscribe = window.desktop?.audioListen(message => { if (message.id === pipelineId && message.type === 'command') { latest = message; apply(); } });
+    const unsubscribe = platform.desktop?.audioListen(message => { if (message.id === pipelineId && message.type === 'command') { latest = message; apply(); } });
     const host = document.createElement('div'); mount.current?.replaceChildren(host);
     void loadYoutubeApi().then(api => {
       if (disposed) return;
@@ -41,7 +42,7 @@ export function YoutubeAudioOutput() {
     let disposed = false; let stream: MediaStream | undefined; let context: AudioContext | undefined; let touch: SoundTouchNode | undefined; let gain: GainNode | undefined; let timer: number | undefined;
     let latest: AudioPipelineMessage | undefined;
     const apply = () => { if (touch && latest) touch.pitchSemitones.value = latest.pitch || 0; if (gain && latest) gain.gain.value = (latest.volume ?? 80) / 100; };
-    const unsubscribe = window.desktop?.audioListen(message => { if (message.id === pipelineId && message.type === 'command') { latest = message; apply(); } });
+    const unsubscribe = platform.desktop?.audioListen(message => { if (message.id === pipelineId && message.type === 'command') { latest = message; apply(); } });
     void (async () => {
       const media = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
       if (disposed) { media.getTracks().forEach(track => track.stop()); return; }

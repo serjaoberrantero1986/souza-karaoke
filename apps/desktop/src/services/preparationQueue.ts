@@ -1,9 +1,9 @@
+import { platform, type DesktopBridge } from '../platform/electronBridge';
 import { useQueueStore } from '../stores/queueStore';
 import { preparationKey, usePreparationStore, type Preparation } from '../stores/preparationStore';
 import type { Track } from '../types/track';
 import { useUiStore } from '../stores/uiStore';
 
-type Desktop = NonNullable<Window['desktop']>;
 export function preparationDetail(code?: string): string {
   switch (code) {
     case 'lyrics-not-found': return 'Não foi encontrada uma letra nesta busca. Experimente outra versão da música.';
@@ -21,7 +21,7 @@ export class PreparationQueue {
   private active: { key: string; jobId: string; cancelling: boolean } | undefined;
   private unsubscribe: (() => void) | undefined;
   private unlisten: (() => void) | undefined;
-  constructor(private readonly desktop: Desktop) {}
+  constructor(private readonly desktop: DesktopBridge) {}
   start() {
     if (this.unsubscribe) return;
     this.unsubscribe = useQueueStore.subscribe(() => this.check());
@@ -88,8 +88,8 @@ export class PreparationQueue {
 
 let coordinator: PreparationQueue | undefined;
 export function startPreparationQueue() {
-  if (!window.desktop) return () => {};
-  coordinator ??= new PreparationQueue(window.desktop);
+  if (!platform.desktop) return () => {};
+  coordinator ??= new PreparationQueue(platform.desktop);
   coordinator.start();
   return () => coordinator?.stop();
 }

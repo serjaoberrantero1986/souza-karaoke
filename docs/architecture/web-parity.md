@@ -2,36 +2,35 @@
 
 [Prioridade e diário](web-checklist.md) · [W03 · 49 roteiros e registro de execução](web-tests.md) · [Histórico Windows](studio-checklist.md)
 
-Referência congelada para comparação: Windows 0.4.1, main 445ddf8, P05D.2A. **W01 documenta o Windows por leitura de código. As linhas da matriz aguardam aceite de equivalência web.** W02 rastreia dependências e W03 detalha casos e critérios. As provas isoladas da W04 estão registradas abaixo e [consolidadas no diário](w04.md#pendências-antes-da-w05). Nenhum item abaixo declara suporte já implementado na web.
+Referência congelada para comparação: Windows 0.4.1, main 445ddf8, P05D.2A. **W01 documenta o Windows por leitura de código. Todas as linhas aguardam validação de execução e equivalência web.** W02 rastreia dependências e W03 detalha casos e critérios. Os resultados permanecem pendentes nos dois ambientes. Nenhum item abaixo declara equivalência web completa.
+
+## Fundação W10 · 31/12/2026
+
+A [primeira aplicação web](w10.md) usa `@karaoke/ui` e `@karaoke/shared` para navegação, seleção e reprodução de áudio escolhido no navegador. Um WAV sintético silencioso tocou na prévia compilada do Chromium; o desktop passou em 98 testes e build. Esse ensaio verifica apenas a base web, sem biblioteca persistente, processamento, letras, fila, YouTube, controle remoto ou equivalência de qualquer fluxo WIN. A prévia privada no celular está planejada, sem implantação.
+
+## Fundação W09 · 31/12/2026
+
+O [contrato da ponte nativa](w09.md) e os acessos do renderer ao preload Electron passaram pelo módulo `platform/electronBridge.ts`. Os 50 métodos declarados correspondem aos 50 métodos expostos pelo preload; o build, testes, prévia compilada no Chromium e smoke Electron passaram. Isso isola o acesso nativo, mas não cria serviços web nem valida equivalência de reprodução, processamento, Drive ou controle remoto. O servidor Vite de desenvolvimento não respondeu na tentativa E2E; diagnóstico pendente antes de W10.
+
+## Fundação W08 · 31/12/2026
+
+O [pacote `@karaoke/ui`](w08.md) extraiu três controles básicos e os tokens visuais atuais do desktop. O desktop mantém os mesmos imports, estilos e personalização `--accent`; build e testes passaram. Ainda não houve comparação visual física ou uso na web, portanto nenhuma linha WIN foi marcada como equivalente.
+
+## Fundação W07 · 31/12/2026
+
+As [regras `displayTrack` e de tempo da letra](w07.md) passaram para `@karaoke/shared`. O desktop mantém os importadores anteriores e seus testes passaram. Isso prepara a apresentação uniforme de artista, título e letras; a aplicação web ainda não consome o pacote e nenhuma linha WIN foi validada na web.
+
+## Organização W06 · 30/12/2026
+
+O [pacote vazio `apps/web`](../../apps/web/README.md) foi registrado no workspace pnpm, separado do desktop e do futuro site institucional. A W06 não extraiu regras nem componentes e não alterou o comportamento de qualquer linha WIN. W07 a W09 organizarão o código compartilhado; W10 iniciará a aplicação web. [Registro e validação](w06.md).
 
 ## Evidências parciais W04 · 20/12/2026
 
-O [parecer de 27/12](w04.md#proposta-de-decisão-sobre-a-w04--27122026)
-mantém W04 parcial. O responsável aceitou usar as evidências das
-três músicas, celular físico e reconexão no [rascunho W05](w05-plan.md).
-Segundo monitor, latência física precisa e equivalência final
-permanecem sem aceite.
+Em 30/12/2026 o responsável dispensou as medições físicas restantes da W04 para avançar à W05. Latência ponta a ponta e segundo monitor seguem sem validação e devem constar como ressalvas na decisão W49.
 
-Consolidação em 27/12: três músicas completas tiveram 755 palavras
-observadas no renderer do Edge e Electron em relação aos tempos
-salvos. A primeira teve cinco marcas vocais confirmadas e seis
-rejeitadas na ampliação. A terceira teve sete confirmadas e duas
-rejeitadas, além de escuta positiva de trechos das três faixas.
-A segunda teve nove marcas confirmadas em revisão estrita. No total,
-21 marcas foram confirmadas nas três músicas e oito candidatas
-adicionais foram rejeitadas.
-O controle físico e a reconexão têm evidências. Permanecem a
-apresentação estendida, latência física precisa e aceite de paridade.
+Em 21/12/2026 a W04 foi pausada a pedido do responsável. [Medições físicas pendentes](w04.md#pendências-antes-da-w05) por falta de câmera adicional e segunda tela. A escuta aprovada no protótipo não encerra a equivalência web.
 
-Em 26/12, seis inícios de linha foram comparados com marcas de energia
-vocal no Edge e Electron. As diferenças observadas no DOM ficaram entre
-−9 e 81 ms. O ensaio usou trechos silenciados e relógio AudioContext.
-Apresentação física e áudio de saída continuam sem medida comum.
 
-Em 26/12/2026 a W04 foi retomada no laboratório com um monitor. Dez comandos
-do celular produziram os estados esperados. A estimativa de resposta interna
-não encerra as [medições físicas pendentes](w04.md#pendências-antes-da-w05)
-nem comprova equivalência web.
 
 WIN-25 a 27 · 21/12 · [Escuta no Electron](w04.md#escuta-no-electron) com controle de administrador pelo Wi-Fi. Operador confirmou som e letra sem atraso perceptível. Faltam medição física ponta a ponta e escuta web integrada.
 

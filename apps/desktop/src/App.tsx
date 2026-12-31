@@ -1,3 +1,4 @@
+import { platform } from './platform/electronBridge';
 import { useEffect } from 'react';
 import { HashRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import { AppShell } from './components/AppShell';
@@ -26,11 +27,11 @@ export function App() {
   const prepared = usePreparedPlaybackStore();
   const isAudience = new URLSearchParams(window.location.search).has('audience');
   useEffect(() => { if (!isAudience) return startPreparationQueue(); }, [isAudience]);
-  useEffect(() => { let active = true; if (window.desktop && !isAudience) void window.desktop.loadYoutubeKey().then(key => { if (active && !useYoutubeStore.getState().apiKey) useYoutubeStore.getState().setApiKey(key); }).catch(() => { if (active) useYoutubeStore.setState({ error: 'Não foi possível recuperar a chave salva. Configure-a novamente.' }); }); return () => { active = false; }; }, [isAudience]);
-  useEffect(() => { if (!window.desktop || isAudience) return; void window.desktop.loadLocalLibrary().then(library => { useLocalTracksStore.getState().setLibrary(library.folder, library.tracks); useSettingsStore.getState().update('folder', library.folder); }).catch(() => undefined); }, [isAudience]);
+  useEffect(() => { let active = true; if (platform.desktop && !isAudience) void platform.desktop.loadYoutubeKey().then(key => { if (active && !useYoutubeStore.getState().apiKey) useYoutubeStore.getState().setApiKey(key); }).catch(() => { if (active) useYoutubeStore.setState({ error: 'Não foi possível recuperar a chave salva. Configure-a novamente.' }); }); return () => { active = false; }; }, [isAudience]);
+  useEffect(() => { if (!platform.desktop || isAudience) return; void platform.desktop.loadLocalLibrary().then(library => { useLocalTracksStore.getState().setLibrary(library.folder, library.tracks); useSettingsStore.getState().update('folder', library.folder); }).catch(() => undefined); }, [isAudience]);
   useEffect(() => { if (isAudience) return; const timer = setInterval(() => usePlayerStore.getState().tick(), 1000); return () => clearInterval(timer); }, [isAudience]);
-  useEffect(() => { if (!isAudience) void window.desktop?.setAutoStart(settings.autoStart); }, [settings.autoStart, isAudience]);
-  useEffect(() => { if (!isAudience) void window.desktop?.setSecondDisplay(settings.twoMonitors); }, [settings.twoMonitors, isAudience]);
+  useEffect(() => { if (!isAudience) void platform.desktop?.setAutoStart(settings.autoStart); }, [settings.autoStart, isAudience]);
+  useEffect(() => { if (!isAudience) void platform.desktop?.setSecondDisplay(settings.twoMonitors); }, [settings.twoMonitors, isAudience]);
   useEffect(() => {
     if (isAudience) return; const channel = new BroadcastChannel('karaoke-audience-v1');
     const lines = player.currentTrack && preparationKey(player.currentTrack) === prepared.key ? prepared.lines : [];

@@ -1,12 +1,5 @@
 import type { Preparation } from '../stores/preparationStore';
-import type { Track } from '../types/track';
-
-export function displayTrack(track: Track) {
-  const artist = track.artist.replace(/\s*[-–—]\s*Topic(?:\s+Release)?\s*$/i, '').trim();
-  const prefix = `${artist} - `;
-  const title = artist && track.title.toLocaleLowerCase().startsWith(prefix.toLocaleLowerCase()) ? track.title.slice(prefix.length) : track.title;
-  return `${artist} — ${title}`;
-}
+export { displayTrack } from '@karaoke/shared';
 
 export function preparationLabel(state?: Preparation): string {
   if (!state || state.status === 'waiting') return 'Aguardando';

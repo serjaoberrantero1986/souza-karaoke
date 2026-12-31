@@ -10,8 +10,8 @@ button{background:#92ff22;color:#111;font-weight:bold;cursor:pointer}
 textarea{background:#222;color:white;width:100%;box-sizing:border-box}
 </style>
 <h1>DoRéMiFode</h1>
-<div>Web · W04 parcial · P05D.3 pausada. Confira a etapa no <a style="color:#92ff22" href="https://github.com/serjaoberrantero1986/souza-karaoke/blob/main/docs/architecture/web-checklist.md">diário no GitHub</a> antes de enviar. O pedido inclui commit e push. Edite a mensagem antes de enviar se preferir manter o trabalho local.</div>
-<button data-etapa="W04">Avançar</button>
+<div>Web · W10 concluída · W11 aguarda autorização · P05D.3 pausada. Confira a etapa no <a style="color:#92ff22" href="https://github.com/serjaoberrantero1986/souza-karaoke/blob/main/docs/architecture/web-checklist.md">diário no GitHub</a> antes de enviar. O pedido inclui commit e push. Edite a mensagem antes de enviar se preferir manter o trabalho local.</div>
+<button data-etapa="W11">Avançar</button>
 <p role="status">Copie o pedido e envie na conversa para autorizar somente esta etapa.</p>
 <textarea rows="10" readonly aria-label="Pedido de autorização"></textarea>
 <script>
@@ -20,7 +20,7 @@ const field = document.querySelector('textarea')
 const statusLine = document.querySelector('p')
 const id = button.dataset.etapa
 button.textContent = 'Avançar · Copiar pedido ' + id
-field.value = 'Autorizo retomar somente ' + id + ' do cronograma prioritário em docs/architecture/web-checklist.md. Consulte AGENTS.md e a skill doremifode-project-guardrails. Confira o Git, o diário e docs/architecture/w04.md. Verifique primeiro a disponibilidade dos equipamentos e do material autorizado. Preserve o aplicativo e a configuração da Vercel. Sem deploy manual ou contratação. Não inicie W05. Se a etapa divergir, pare e explique. Informe escopo, caminhos, riscos e validação antes de agir. Execute ou retome apenas essa etapa, registre evidências, atualize o checklist e o botão, mostre o resultado e aguarde nova autorização. Incluo commit e push da etapa autorizada e dos registros de continuidade após validação, sem sobrescrever trabalho concorrente.'
+field.value = 'Autorizo executar somente ' + id + ' do cronograma prioritário em docs/architecture/web-checklist.md: adaptar a interface web para toque e diferentes resoluções e instalar como PWA. Consulte AGENTS.md, a skill doremifode-project-guardrails, a matriz web-parity.md e o registro w10.md. Confira a branch, o GitHub e as diferenças locais sem descartar alterações concorrentes. Informe escopo, caminhos, riscos, reversão e validação antes de alterar arquivos. Preserve o Windows, acervo, configurações e identidade visual; valide regressões. Não implante serviços, migre dados, contrate recursos nem inicie W12. Registre testes reais; mantenha W11 parcial se houver pendências. Incluo commit e push somente da entrega W11 revisada, após conciliar o remoto, sem incluir mídia ou arquivos pessoais.'
 button.onclick = async () => {
   try {
     await navigator.clipboard.writeText(field.value)

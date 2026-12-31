@@ -1,3 +1,4 @@
+import { platform } from '../platform/electronBridge';
 import { markUnavailable } from '../services/youtube/availability';
 import { useNavigate } from 'react-router-dom';
 import { Button } from './ui';
@@ -9,7 +10,7 @@ export function CapturedYoutubePlayer({ videoId }: { videoId: string }) {
   const pipelineId = useRef(''); const [canFallback, setCanFallback] = useState(true);
   const mount = useRef<HTMLDivElement>(null); const [error, setError] = useState(''); const [ready, setReady] = useState(false);
   useEffect(() => {
-    const desktop = window.desktop!; const id = crypto.randomUUID(); let disposed = false; let captured = false; pipelineId.current = id; setError(''); setReady(false); setCanFallback(true);
+    const desktop = platform.desktop!; const id = crypto.randomUUID(); let disposed = false; let captured = false; pipelineId.current = id; setError(''); setReady(false); setCanFallback(true);
     const bounds = () => { const rect = mount.current!.getBoundingClientRect(); return { x: rect.x, y: rect.y, width: rect.width, height: rect.height }; };
     const command = () => { const state = usePlayerStore.getState(); desktop.audioSend({ id, type: 'command', status: captured ? state.status : 'paused', pitch: state.pitch, volume: state.volume, time: state.currentTime, seekRevision: state.seekRevision }); };
     const unsubscribe = desktop.audioListen(message => {
@@ -27,5 +28,5 @@ export function CapturedYoutubePlayer({ videoId }: { videoId: string }) {
     void desktop.audioOpen({ id, videoId, bounds: bounds() }).then(result => { if (disposed) return desktop.audioClose(id); if (result.status === 'cancelled') return; if (result.status === 'failed') { clearTimeout(timeout); setError(result.message || 'Não foi possível preparar o áudio.'); usePlayerStore.getState().pause(); return; } command(); }).catch(error => { if (!disposed) { clearTimeout(timeout); setError(error.message); usePlayerStore.getState().pause(); } });
     return () => { disposed = true; clearTimeout(timeout); unsubscribe(); stopStore(); observer.disconnect(); window.removeEventListener('resize', reposition); window.removeEventListener('scroll', reposition, true); void desktop.audioClose(id).catch(() => undefined); };
   }, [videoId]);
-  return <div className="youtube-playback"><div ref={mount} className="youtube-frame"/>{error ? <p className="audio-notice" role="alert">{error}{canFallback && <Button onClick={async () => { await window.desktop?.audioClose(pipelineId.current); usePlayerStore.setState({ audioFallback: true, pitch: 0 }); usePlayerStore.getState().resume(); }}>Reproduzir no tom original</Button>}<Button onClick={() => navigate(`/karaokes?q=${encodeURIComponent(usePlayerStore.getState().currentTrack?.title || '')}`)}>Buscar outra versão</Button></p> : <small className="audio-notice">{ready ? 'Alterar Tom ativo' : 'Preparando áudio…'}</small>}</div>;
+  return <div className="youtube-playback"><div ref={mount} className="youtube-frame"/>{error ? <p className="audio-notice" role="alert">{error}{canFallback && <Button onClick={async () => { await platform.desktop?.audioClose(pipelineId.current); usePlayerStore.setState({ audioFallback: true, pitch: 0 }); usePlayerStore.getState().resume(); }}>Reproduzir no tom original</Button>}<Button onClick={() => navigate(`/karaokes?q=${encodeURIComponent(usePlayerStore.getState().currentTrack?.title || '')}`)}>Buscar outra versão</Button></p> : <small className="audio-notice">{ready ? 'Alterar Tom ativo' : 'Preparando áudio…'}</small>}</div>;
 }

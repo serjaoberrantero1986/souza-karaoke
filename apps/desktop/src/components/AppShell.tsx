@@ -1,3 +1,4 @@
+import { platform } from '../platform/electronBridge';
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Cloud, Images, LogOut, Play, Settings } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -25,7 +26,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const location = useLocation(); const navigate = useNavigate(); const [exit, setExit] = useState(false); const queueCount = useQueueStore(state => state.queue.length); const isHome = location.pathname === '/'; const isPlayer = location.pathname === '/player';
   const backup = useDriveBackupStore();
   useEffect(() => {
-    const stop = window.desktop?.driveListen?.(update => useDriveBackupStore.getState().updateProgress(update));
+    const stop = platform.desktop?.driveListen?.(update => useDriveBackupStore.getState().updateProgress(update));
     void useDriveBackupStore.getState().sync();
     return stop;
   }, []);
@@ -52,6 +53,6 @@ export function AppShell({ children }: { children: ReactNode }) {
     {backup.status === 'running' && <Button className="backup-indicator" onClick={backup.show}><Cloud size={16}/> Backup {backup.progress?.total ? `${Math.min(100, Math.floor(backup.progress.current / backup.progress.total * 100))}%` : 'em preparação'}</Button>}
     {backup.open && <GoogleDriveBackup onClose={backup.hide} onLibraryChanged={backup.libraryChanged}/>}
     {toast && <div className="toast" role="status">{toast}</div>}
-    {exit && <ConfirmDialog title="Sair do karaokê?" description={backup.status === 'running' ? 'O backup será interrompido. Se houver progresso salvo, você poderá retomá-lo ao abrir o aplicativo novamente.' : 'As playlists, preferências e o histórico ficam salvos neste computador. A fila da sessão será encerrada.'} onClose={() => setExit(false)} onConfirm={() => { if (window.desktop) void window.desktop.quit(); else useUiStore.getState().notify('Prévia no navegador: feche esta aba para sair.'); }}/>}
+    {exit && <ConfirmDialog title="Sair do karaokê?" description={backup.status === 'running' ? 'O backup será interrompido. Se houver progresso salvo, você poderá retomá-lo ao abrir o aplicativo novamente.' : 'As playlists, preferências e o histórico ficam salvos neste computador. A fila da sessão será encerrada.'} onClose={() => setExit(false)} onConfirm={() => { if (platform.desktop) void platform.desktop.quit(); else useUiStore.getState().notify('Prévia no navegador: feche esta aba para sair.'); }}/>}
   </div>;
 }

@@ -1,3 +1,4 @@
+import { platform } from '../../platform/electronBridge';
 import { useSettingsStore } from '../../stores/settingsStore';
 import { isUnavailable } from './availability';
 import type { Track } from '../../types/track';
@@ -57,7 +58,7 @@ export async function youtubeTrackFromLink(input: string, key: string, signal: A
   const track = trackFromYoutubeLink(input);
   if (!key.trim()) {
     const id = track.youtubeVideoId!;
-    const metadata = typeof window !== 'undefined' && window.desktop ? await window.desktop.youtubeMetadata(id) : await (async () => { const url = new URL('https://www.youtube.com/oembed'); url.searchParams.set('url', `https://www.youtube.com/watch?v=${id}`); url.searchParams.set('format', 'json'); const response = await fetch(url, { signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]) }); if (!response.ok) throw new Error('Não foi possível identificar a música deste link.'); return response.json() as Promise<{ title: string; author_name: string }>; })();
+    const metadata = typeof window !== 'undefined' && platform.desktop ? await platform.desktop.youtubeMetadata(id) : await (async () => { const url = new URL('https://www.youtube.com/oembed'); url.searchParams.set('url', `https://www.youtube.com/watch?v=${id}`); url.searchParams.set('format', 'json'); const response = await fetch(url, { signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]) }); if (!response.ok) throw new Error('Não foi possível identificar a música deste link.'); return response.json() as Promise<{ title: string; author_name: string }>; })();
     if (signal.aborted) throw new DOMException('Cancelado', 'AbortError');
     if (!metadata?.title || !metadata.author_name) throw new Error('O YouTube não informou o título e o artista.');
     return { ...track, title: metadata.title, artist: metadata.author_name };

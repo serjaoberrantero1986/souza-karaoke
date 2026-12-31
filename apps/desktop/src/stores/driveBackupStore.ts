@@ -1,3 +1,4 @@
+import { platform } from '../platform/electronBridge';
 import { create } from 'zustand';
 import { useUiStore } from './uiStore';
 
@@ -25,18 +26,18 @@ export const useDriveBackupStore = create<BackupStore>((set, get) => ({
     if (terminal && !alreadyNotified) useUiStore.getState().notifyEvent(update.status === 'completed' ? 'Backup concluído no Google Drive.' : update.status === 'cancelled' ? 'Backup cancelado.' : 'Não foi possível concluir o backup.', message);
   },
   sync: async () => {
-    if (!window.desktop) return;
+    if (!platform.desktop) return;
     const before = get();
     try {
-      const snapshot = await window.desktop.driveStatus();
+      const snapshot = await platform.desktop.driveStatus();
       if (get() === before && snapshot.backup && snapshot.backup.status !== 'idle') get().updateProgress({ ...snapshot.backup, status: snapshot.backup.status });
     } catch { /* A tela de backup apresenta erros de conexão. */ }
   },
   start: async () => {
-    if (get().status === 'running' || !window.desktop) return;
+    if (get().status === 'running' || !platform.desktop) return;
     set({ status: 'running', message: '', progress: undefined });
     try {
-      const result = await window.desktop.driveBackup();
+      const result = await platform.desktop.driveBackup();
       if (result.cancelled) {
         if (get().status === 'running') get().updateProgress({ status: 'cancelled', id: get().operationId, message: 'Backup cancelado. Se houver progresso salvo, você poderá retomá-lo.', current: get().progress?.current || 0, total: get().progress?.total || 0 });
         return;

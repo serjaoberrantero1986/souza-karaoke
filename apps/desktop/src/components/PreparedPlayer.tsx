@@ -1,3 +1,4 @@
+import { platform } from '../platform/electronBridge';
 import { useEffect, useRef, useState } from 'react';
 import { SoundTouchNode } from '@soundtouchjs/audio-worklet';
 import processorUrl from '@soundtouchjs/audio-worklet/processor?url';
@@ -19,8 +20,8 @@ export function PreparedPlayer({ sourceKey, onFallback }: { sourceKey: string; o
     const position = (e: Engine) => Math.min(e.duration, e.offset + (e.playing ? Math.max(0, e.context.currentTime - e.started) : 0));
     const play = (e: Engine) => { if (e.playing) return; if (e.offset >= e.duration) e.offset = 0; const when = e.context.currentTime + .05; e.nodes = e.buffers.map((buffer, i) => { const node = e.context.createBufferSource(); node.buffer = buffer; node.connect(e.gains[i]); node.start(when, e.offset); return node; }); e.started = when; e.playing = true; void e.context.resume().catch(() => { usePlayerStore.getState().pause(); setError('Não foi possível iniciar o áudio. Verifique a saída de som.'); }); };
     const setup = async () => {
-      if (!window.desktop) throw new Error('A reprodução preparada precisa do aplicativo para computador.');
-      const project = await window.desktop.studioActivatePrepared(sourceKey);
+      if (!platform.desktop) throw new Error('A reprodução preparada precisa do aplicativo para computador.');
+      const project = await platform.desktop.studioActivatePrepared(sourceKey);
       if (disposed) return;
       if (project.tracks.length !== 3 || project.lyrics.format !== 'word' || !Array.isArray(project.lyrics.lines)) throw new Error('O projeto preparado está incompleto.');
       context = new AudioContext({ latencyHint: 'interactive' }); const ctx = context;

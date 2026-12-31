@@ -1,3 +1,4 @@
+import { platform } from '../platform/electronBridge';
 import { create } from 'zustand';
 import type { Track } from '../types/track';
 
@@ -12,5 +13,5 @@ export const usePreparationStore = create<PreparationStore>(set => ({ entries: {
 
 export function canPlayTrack(track: Track, entries = usePreparationStore.getState().entries): boolean {
   const key = preparationKey(track);
-  return !key || typeof window === 'undefined' || !window.desktop || entries[key]?.playable === true;
+  return !key || typeof window === 'undefined' || !platform.desktop || entries[key]?.playable === true;
 }

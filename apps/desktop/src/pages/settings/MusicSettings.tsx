@@ -1,3 +1,4 @@
+import { platform } from '../../platform/electronBridge';
 import { useState } from 'react';
 import { BooleanSetting, ChoiceSetting, NumericSetting, SettingsRow } from '../../components/SettingsFields';
 import { Button } from '../../components/ui';
@@ -9,9 +10,9 @@ export function MusicSettings() {
   const { backgroundMusicSource, shuffleBackgroundMusic } = useSettingsStore(state => state.settings);
   const update = useSettingsStore(state => state.update);
   async function selectAudio() {
-    if (!window.desktop || backgroundMusicSource === 'library') return;
+    if (!platform.desktop || backgroundMusicSource === 'library') return;
     try {
-      if (!await window.desktop.selectBackgroundMusic(backgroundMusicSource)) return;
+      if (!await platform.desktop.selectBackgroundMusic(backgroundMusicSource)) return;
       setMessage(backgroundMusicSource === 'folder' ? 'Pasta de áudio salva.' : 'Arquivo de áudio salvo.');
       window.dispatchEvent(new Event('background-music-source-changed'));
     } catch {
@@ -30,7 +31,7 @@ export function MusicSettings() {
     ]}/>
     {backgroundMusicSource === 'library'
       ? <p className="settings-note">Usa as faixas instrumentais da biblioteca de músicas preparadas.</p>
-      : <Button disabled={!window.desktop} onClick={() => void selectAudio()}>
+      : <Button disabled={!platform.desktop} onClick={() => void selectAudio()}>
         {backgroundMusicSource === 'folder' ? 'Escolher pasta de áudio' : 'Escolher arquivo de áudio'}
       </Button>}
     <SettingsRow label="Reprodução aleatória" description="Desmarque para tocar em ordem sequencial.">

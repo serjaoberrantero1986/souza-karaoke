@@ -1,3 +1,4 @@
+import { platform } from '../../platform/electronBridge';
 import { useEffect, useState } from 'react';
 import { Button } from '../../components/ui';
 import { BooleanSetting, NumericSetting, SettingsRow } from '../../components/SettingsFields';
@@ -7,7 +8,7 @@ import { useSettingsStore } from '../../stores/settingsStore';
 
 function SessionControls({ operator = false }: { operator?: boolean }) {
   const { info, selected, select, setInfo, connectedDevices } = useRemoteStore(); const [error, setError] = useState(''); const [busy, setBusy] = useState(false); const link = info?.links[selected]; const url = operator ? link?.operator : link?.participant; const qr = operator ? link?.operatorQr : link?.participantQr;
-  async function toggle() { setBusy(true); setError(''); try { if (!window.desktop) throw new Error('Desktop necessário'); if (info) { await window.desktop.remoteStop(); setInfo(null); } else setInfo(await window.desktop.remoteStart()); } catch { setError('Não foi possível iniciar ou encerrar. Confira se a porta 17844 está livre.'); } finally { setBusy(false); } }
+  async function toggle() { setBusy(true); setError(''); try { if (!platform.desktop) throw new Error('Desktop necessário'); if (info) { await platform.desktop.remoteStop(); setInfo(null); } else setInfo(await platform.desktop.remoteStart()); } catch { setError('Não foi possível iniciar ou encerrar. Confira se a porta 17844 está livre.'); } finally { setBusy(false); } }
   function exportQr() { if (!qr) return; const anchor = document.createElement('a'); anchor.href = qr; anchor.download = operator ? 'qr-operador-meu-karaoke.png' : 'qr-participantes-meu-karaoke.png'; anchor.click(); }
   return <><p>{operator ? 'Este acesso controla a reprodução e deve ser compartilhado somente com o operador.' : 'Participantes podem buscar, pedir músicas, acompanhar a fila, reagir e enviar fotos conforme as permissões abaixo.'}</p><div className="inline-actions"><Button disabled={busy} onClick={() => void toggle()}>{busy ? 'Aguarde…' : info ? 'Encerrar sessão' : 'Iniciar sessão'}</Button>{info && <strong>{connectedDevices} aparelho(s) ativo(s)</strong>}</div>{info && !link && <p role="status">Aguardando conexão com a rede local.</p>}{info && link && <><p role="status">Sessão ativa. Computador e celular precisam estar na mesma rede local.</p><label>Endereço da rede <select value={selected} onChange={event => select(Number(event.target.value))}>{info.links.map((item, index) => <option key={item.host} value={index}>{item.name} — {item.host}</option>)}</select></label><RemoteQrCard compact operator={operator}/><p style={{ overflowWrap: 'anywhere' }}>{url}</p><div className="inline-actions"><Button onClick={() => { void navigator.clipboard.writeText(url || '').catch(() => setError('Selecione e copie o endereço acima.')); }}>Copiar link</Button><Button onClick={exportQr}>Exportar QR em PNG</Button></div></>}{error && <p role="alert">{error}</p>}</>;
 }
@@ -18,21 +19,21 @@ function RecoveryEmail() {
   const [savedEmail, setSavedEmail] = useState(''); const [email, setEmail] = useState(''); const [currentPin, setCurrentPin] = useState('');
   const [code, setCode] = useState(''); const [newPin, setNewPin] = useState(''); const [flow, setFlow] = useState<'email' | 'reset' | ''>('');
   const [busy, setBusy] = useState(false); const [message, setMessage] = useState('');
-  useEffect(() => { void window.desktop?.recoveryStatus().then(({ email: value }) => { setSavedEmail(value); setEmail(value); }).catch(error => setMessage(error.message)); }, []);
+  useEffect(() => { void platform.desktop?.recoveryStatus().then(({ email: value }) => { setSavedEmail(value); setEmail(value); }).catch(error => setMessage(error.message)); }, []);
   async function beginEmail() {
-    setMessage(''); if (!window.desktop) { setMessage('Use o aplicativo desktop para configurar a recuperação.'); return; }
+    setMessage(''); if (!platform.desktop) { setMessage('Use o aplicativo desktop para configurar a recuperação.'); return; }
     if (!savedPin) { setMessage('Configure um PIN do operador antes de cadastrar o e-mail.'); return; }
     if (savedEmail && savedEmail !== email.trim().toLowerCase() && currentPin !== savedPin) { setMessage('Informe o PIN atual para trocar o e-mail.'); return; }
-    setBusy(true); try { await window.desktop.recoverySendEmailCode(email); setFlow('email'); setCode(''); setMessage('Enviamos um código para confirmar o endereço.'); } catch (error) { setMessage((error as Error).message); } finally { setBusy(false); }
+    setBusy(true); try { await platform.desktop.recoverySendEmailCode(email); setFlow('email'); setCode(''); setMessage('Enviamos um código para confirmar o endereço.'); } catch (error) { setMessage((error as Error).message); } finally { setBusy(false); }
   }
   async function confirmEmail() {
-    setBusy(true); setMessage(''); try { const result = await window.desktop!.recoveryConfirmEmail(code); setSavedEmail(result.email); setEmail(result.email); setCurrentPin(''); setCode(''); setFlow(''); setMessage('E-mail de recuperação confirmado.'); } catch (error) { setMessage((error as Error).message); } finally { setBusy(false); }
+    setBusy(true); setMessage(''); try { const result = await platform.desktop!.recoveryConfirmEmail(code); setSavedEmail(result.email); setEmail(result.email); setCurrentPin(''); setCode(''); setFlow(''); setMessage('E-mail de recuperação confirmado.'); } catch (error) { setMessage((error as Error).message); } finally { setBusy(false); }
   }
   async function beginReset() {
-    setBusy(true); setMessage(''); try { await window.desktop!.recoverySendResetCode(); setCode(''); setNewPin(''); setFlow('reset'); setMessage(`Enviamos o código para ${savedEmail}.`); } catch (error) { setMessage((error as Error).message); } finally { setBusy(false); }
+    setBusy(true); setMessage(''); try { await platform.desktop!.recoverySendResetCode(); setCode(''); setNewPin(''); setFlow('reset'); setMessage(`Enviamos o código para ${savedEmail}.`); } catch (error) { setMessage((error as Error).message); } finally { setBusy(false); }
   }
   async function finishReset() {
-    setBusy(true); setMessage(''); try { const result = await window.desktop!.recoveryResetPin(code, newPin); update('operatorPin', result.pin); setCode(''); setNewPin(''); setCurrentPin(''); setFlow(''); setMessage('PIN alterado. Use o novo PIN no próximo acesso de operador.'); } catch (error) { setMessage((error as Error).message); } finally { setBusy(false); }
+    setBusy(true); setMessage(''); try { const result = await platform.desktop!.recoveryResetPin(code, newPin); update('operatorPin', result.pin); setCode(''); setNewPin(''); setCurrentPin(''); setFlow(''); setMessage('PIN alterado. Use o novo PIN no próximo acesso de operador.'); } catch (error) { setMessage((error as Error).message); } finally { setBusy(false); }
   }
   return <><h3>Recuperação do PIN</h3>
     <SettingsRow label="E-mail de recuperação" description={savedEmail ? `Endereço confirmado: ${savedEmail}` : 'Confirme um endereço para redefinir o PIN por e-mail.'}><input aria-label="E-mail de recuperação" type="email" autoComplete="email" maxLength={254} value={email} onChange={event => setEmail(event.target.value)}/><Button disabled={busy || !email.trim()} onClick={() => void beginEmail()}>{savedEmail ? 'Alterar e-mail' : 'Confirmar e-mail'}</Button></SettingsRow>
